@@ -3427,7 +3427,7 @@ const BOTS=[{id:5120001,name:'Luizz',av:'🦊',ch:5},{id:5120002,name:'Wolf',av:
 let squad=[],pend=new Set(),who=null,tab='j',q='',found=null,msg='',tt=0;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const accs=()=>{try{const a=JSON.parse(localStorage.getItem('tempesta_acc'));return a&&a.users?Object.values(a.users):[]}catch(e){return[]}};
-const info=id=>{id=+id;const b=BOTS.find(x=>x.id==id);if(b)return{id,name:b.name,av:b.av,bot:1};const a=accs().find(x=>x.id==id);return a?{id,name:a.name,av:'🧑',bot:0}:null};
+const info=id=>{id=+id;const b=BOTS.find(x=>x.id==id);if(b)return{id,name:b.name,av:b.av,bot:1};const a=accs().find(x=>x.id==id);if(a)return{id,name:a.name,av:'🧑',bot:0};const r=window.VXDIR&&VXDIR.cache[id];return r?{id,name:r.nick,av:'🧑',bot:0}:null};
 const fr=()=>{if(!Array.isArray(S.fr)){S.fr=BOTS.map(b=>b.id);save()}return S.fr};
 /* ---- personagens 3D dos amigos no lobby (em fila, como no Free Fire) ---- */
 const POS=[-1.25,1.25,-2.5],mods={},V=new T.Vector3();
@@ -3550,7 +3550,7 @@ function search(){const v=(($('#fq')||{}).value||q).trim();q=v;found=null;msg=''
  if(!/^\d{3,12}$/.test(v))msg='Digite um ID válido (apenas números)';
  else if(+v==S.id)msg='Esse é o seu próprio ID';
  else if(fr().includes(+v))msg='Esse jogador já é seu amigo';
- else{found=info(v);if(!found)msg='Nenhum jogador encontrado com esse ID'}
+ else{found=info(v);if(!found){if(window.VXDIR&&VXDIR.ready()){msg='Procurando…';const vv=v;VXDIR.find(vv).then(p=>{if(q!=vv)return;msg='';found=p?info(vv):null;if(!found)msg='Nenhum jogador encontrado com esse ID';renderFs();const i=$('#fq');if(i)i.value=q}).catch(()=>{if(q!=vv)return;msg='Sem conexão para buscar. Tente de novo.';renderFs()})}else msg='Nenhum jogador encontrado com esse ID'}}
  renderFs();const i=$('#fq');if(i)i.value=q}
 function add(id){id=+id;const p=info(id);if(!p||fr().includes(id))return;if(fr().length>=36)return toast('Lista de amigos cheia (36)');
  fr().push(id);save();if(found&&found.id==id)found=null;q='';msg='';toast(p.name+' foi adicionado aos amigos');beep(880,.1);render();renderFs()}
@@ -3564,7 +3564,7 @@ const act=e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dat
  else if(a=='find')search();else if(a=='add')add(id);else if(a=='del')del(id)};
 fs.addEventListener('click',act);lobby.addEventListener('click',act);
 fs.addEventListener('input',e=>{if(e.target.id=='fq')q=e.target.value});
-fs.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='fq')search()});
+fs.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='fq')search()});window.VXFR={render};
 const setP=o=>{$('#sqp').classList.toggle('cl',!o);render()};
 $('#sqx').onclick=()=>{setP(false);beep(330,.05)};
 $('#sqo').onclick=()=>{if(cap()<2)return toast('Modo SOLO: troque para DUO ou SQUAD para chamar amigos');setP(true);beep(660,.05)};
@@ -4145,6 +4145,8 @@ async function onUser(u){
  lastPushed=localStorage.getItem(lk(pid))||'';
  if(!cloud&&!offline){localStorage.setItem('vx_dirty_'+pid,'1');lastPushed=''}
  chip('☁ Sincronizado');setTimeout(()=>cs.classList.remove('on'),2500);
+ db.collection('players').doc(u.uid).set({pid,nick:nick(u),photo:u.photoURL||'',upd:firebase.firestore.FieldValue.serverTimestamp()}).catch(e=>console.warn('players',e));
+ try{VXDIR.prefetch((typeof S!=='undefined'&&S.fr)||[])}catch(e){}
  push();
 }
 
@@ -4201,6 +4203,11 @@ Q('#vxx').onclick=hide;
 Q('#vxlg').onclick=()=>{hide();window.AUTH.legacyOpen()};
 box.addEventListener('keydown',e=>{if(e.key=='Enter')Q('#vxsb').click()});
 
+const DC={};
+const dirPut=d=>{DC[d.pid]={pid:d.pid,nick:String(d.nick||'Jogador').slice(0,16)}};
+window.VXDIR={cache:DC,ready:()=>!!(db&&user),
+ find:async v=>{const id=+v;if(DC[id])return DC[id];const q=await db.collection('players').where('pid','==',id).limit(1).get();if(q.empty)return null;dirPut(q.docs[0].data());return DC[id]},
+ prefetch:async ids=>{ids=[...new Set((ids||[]).map(Number))].filter(x=>x>0&&!DC[x]);for(let i=0;i<ids.length;i+=10){try{const q=await db.collection('players').where('pid','in',ids.slice(i,i+10)).get();q.forEach(d=>dirPut(d.data()))}catch(e){}}if(window.VXFR)try{VXFR.render()}catch(e){}}};
 window.VXCLOUD={
  open:show,
  active:()=>active,
