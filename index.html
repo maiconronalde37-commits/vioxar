@@ -493,12 +493,15 @@ for(const k in SPR){const rows=SPR[k],c=document.createElement('canvas');c.width
    ===================================================================== */
 window.VX=(function(){
 const DONOS=[10000,7975850];
+let CV={};/* verificados da nuvem (Firestore: coleção verified) */
 const K='vr_vx',ROUPAS=['Sombra Real','Rei Dourado'];
 const ld=()=>{try{const d=JSON.parse(localStorage.getItem(K));if(d&&typeof d=='object')return{v:d.v||{},ban:d.ban||{},tk:d.tk||''}}catch(e){}return{v:{},ban:{},tk:''}};
 const sv=d=>{try{localStorage.setItem(K,JSON.stringify(d))}catch(e){}};
 const own=id=>DONOS.includes(+id);
-const ver=id=>{id=+id;return !!id&&(own(id)||!!ld().v[id])};
+const ver=id=>{id=+id;return !!id&&(own(id)||!!ld().v[id]||!!CV[id])};
 const banned=id=>!!ld().ban[+id]&&!own(id);
+const cdb=()=>{try{return window.VXCLOUD&&VXCLOUD.active()&&VXCLOUD.db&&VXCLOUD.db()}catch(e){return null}};
+const cloudSet=async(id,on)=>{const db=cdb();if(!db)return'off';const r=db.collection('verified').doc(String(id));try{if(on)await r.set({pid:+id,t:Date.now()});else await r.delete();return'ok'}catch(e){console.warn('verified',e);return e&&e.code=='permission-denied'?'perm':'err'}};
 const V='<svg viewBox="0 0 24 24"><path d="M5.5 7.5L12 18l6.5-10.5" fill="none" stroke="#4a2a00" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const badge=(id,inl)=>ver(id)?'<span class="vfb'+(inl?' in':'')+'" title="Verificado">'+V+'</span>':'';
 const paint=id=>{const av=document.querySelector('#lobby .prof .av');if(!av)return;av.style.position='relative';av.querySelectorAll('.vfb').forEach(e=>e.remove());if(id&&ver(id))av.insertAdjacentHTML('beforeend',badge(id))};
@@ -533,41 +536,51 @@ function panel(el,ctx){
  </div>
  <h3>Contas neste aparelho</h3><div id=owlist></div>
  <h3>Verificados</h3><div id=owvl></div>
+ <h3>Selo na nuvem</h3>
+ <div class=owc>Para o selo aparecer para os outros jogadores, as regras do Firestore precisam liberar a coleção "verified" só para o seu UID:</div>
+ <div class=owr><input id=owuid type=text readonly><button data-a=uid>COPIAR UID</button></div>
  <h3>Geral</h3>
  <div class=owr><input id=owtk type=text maxlength=90 placeholder="Anúncio do lobby (faixa)"><button data-a=tk class=gd>APLICAR</button><button data-a=tk0>LIMPAR</button></div>
  <div class=owr><button data-a=bk>GERAR BACKUP</button><button data-a=bki class=rd>RESTAURAR BACKUP</button></div>
  <textarea id=owbk placeholder="O backup aparece aqui. Para restaurar, cole o texto aqui e toque em RESTAURAR BACKUP."></textarea>
  </div>`;
  const q=s=>el.querySelector(s);
+ try{q('#owuid').value=(window.VXCLOUD&&VXCLOUD.uid&&VXCLOUD.uid())||'Entre na conta online para ver o UID'}catch(e){}
  const msg=(t,bad)=>{const m=q('#owm');m.textContent=t;m.style.color=bad?'#ff6b78':'#7dffa0'};
  const lists=()=>{
   q('#owlist').innerHTML=list().map(a=>`<div class=owi><span>${esc(a.name)} · ID ${a.id}${ver(a.id)?badge(a.id,1):''}${banned(a.id)?' 🚫':''}</span><button data-a=pick data-id=${a.id}>ABRIR</button></div>`).join('')||'<div class=owc>Nenhuma conta.</div>';
-  const vs=Object.keys(ld().v);
-  q('#owvl').innerHTML=(own(S.id)?`<div class=owi><span>ID ${S.id} (dono)${badge(S.id,1)}</span></div>`:'')+vs.map(id=>{const a=find(id);return`<div class=owi><span>${a?esc(a.name)+' · ':''}ID ${id}${badge(id,1)}</span><button data-a=pick data-id=${id}>ABRIR</button></div>`}).join('');
+  const vs=[...new Set([...Object.keys(ld().v),...Object.keys(CV)])];
+  q('#owvl').innerHTML=(own(S.id)?`<div class=owi><span>ID ${S.id} (dono)${badge(S.id,1)}</span></div>`:'')+vs.map(id=>{const a=find(id),nk=!a&&window.VXDIR&&VXDIR.cache[id];return`<div class=owi><span>${a?esc(a.name)+' · ':nk?esc(nk.nick)+' · ':''}ID ${id}${badge(id,1)}</span><button data-a=pick data-id=${id}>ABRIR</button></div>`}).join('');
  };
  const info=()=>{
   const box=q('#owinfo'),act=q('#owact');
   if(!cur){box.textContent='Digite o ID do jogador e toque em BUSCAR, ou abra uma conta da lista.';act.hidden=true;return}
   const a=find(cur),d=a?gu(cur):null;
-  box.innerHTML=`<b>${a?esc(a.name):'Sem conta neste aparelho'}</b> · ID ${cur}${badge(cur,1)}<br><small>${a?`🪙 ${d.coins|0} · 💎 ${d.dia|0} · Roupas: ${(d.inv||[]).length}${banned(cur)?' · 🚫 BANIDA':''}`:'Este ID não tem conta aqui (bot ou outro aparelho). Só o selo de verificado funciona.'}</small>`;
+  const nk=!a&&window.VXDIR&&VXDIR.cache[cur];box.innerHTML=`<b>${a?esc(a.name):nk?esc(nk.nick)+' (conta online)':'Sem conta neste aparelho'}</b> · ID ${cur}${badge(cur,1)}<br><small>${a?`🪙 ${d.coins|0} · 💎 ${d.dia|0} · Roupas: ${(d.inv||[]).length}${banned(cur)?' · 🚫 BANIDA':''}`:'Este ID não tem conta aqui (bot ou outro aparelho). Só o selo de verificado funciona.'}</small>`;
   act.hidden=false;act.classList.toggle('noacc',!a);
   q('#owvf').textContent=own(cur)?'✔ DONO — SEMPRE VERIFICADO':ver(cur)?'REMOVER VERIFICADO':'DAR VERIFICADO';
   q('#owban').textContent=banned(cur)?'DESBANIR':'BANIR CONTA';
  };
  const done=()=>{paint(S.id);lists();info()};
+ const lookNick=async n=>{try{if(find(n)||!window.VXDIR||!VXDIR.ready()||VXDIR.cache[n])return;const r=await VXDIR.find(n);if(r&&cur==n)info()}catch(e){}};
  const two=(b,fn)=>{if(armed===b.dataset.a){armed=null;fn()}else{armed=b.dataset.a;msg('Toque de novo em '+b.textContent+' para confirmar.',1);setTimeout(()=>{if(armed==b.dataset.a)armed=null},4000)}};
  el.onclick=async e=>{
   const b=e.target.closest('button');if(!b||!own(S.id))return;const a=b.dataset.a;
   if(a!='del'&&a!='reset')armed=null;
-  if(a=='find'){const n=+q('#owid').value.trim();if(!(n>0)){msg('ID inválido.',1);return}cur=n;msg('');info();return}
-  if(a=='pick'){cur=+b.dataset.id;q('#owid').value=cur;msg('');info();window.scrollTo&&0;return}
+  if(a=='find'){const n=+q('#owid').value.trim();if(!(n>0)){msg('ID inválido.',1);return}cur=n;msg('');info();lookNick(n);return}
+  if(a=='pick'){cur=+b.dataset.id;q('#owid').value=cur;msg('');info();lookNick(cur);window.scrollTo&&0;return}
   if(a=='tk'){const t=q('#owtk').value.trim();if(!t){msg('Digite o anúncio.',1);return}const d=ld();d.tk=t;sv(d);applyTicker();msg('Anúncio aplicado no lobby.');return}
   if(a=='tk0'){const d=ld();d.tk='';sv(d);msg('Anúncio limpo. Ele volta ao padrão quando o jogo recarregar.');return}
   if(a=='bk'){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^(tempesta|vr_)/.test(k))o[k]=localStorage.getItem(k)}q('#owbk').value=JSON.stringify(o);msg('Backup gerado. Copie o texto da caixa.');return}
   if(a=='bki'){try{const o=JSON.parse(q('#owbk').value);if(!o||typeof o!='object')throw 0;two(b,()=>{for(const k in o)if(/^(tempesta|vr_)/.test(k))localStorage.setItem(k,String(o[k]));msg('Backup restaurado. Recarregando…');setTimeout(()=>location.reload(),600)})}catch(x){msg('Texto de backup inválido.',1)}return}
+  if(a=='uid'){const u=q('#owuid').value;if(!u||/ /.test(u)){msg('Entre na conta online primeiro.',1);return}try{await navigator.clipboard.writeText(u);msg('UID copiado!')}catch(x){try{q('#owuid').select();document.execCommand('copy');msg('UID copiado!')}catch(y){msg('Segure o texto do UID para copiar.',1)}}return}
   if(!cur){msg('Escolha um ID primeiro.',1);return}
   const acc=find(cur);
-  if(a=='vf'){if(own(cur)){msg('O dono já é sempre verificado.');return}const d=ld();if(d.v[cur]){delete d.v[cur];msg('Verificado removido do ID '+cur+'.')}else{d.v[cur]=1;msg('✔ Verificado dado ao ID '+cur+'!')}sv(d);done();return}
+  if(a=='vf'){if(own(cur)){msg('O dono já é sempre verificado.');return}
+   const d=ld(),on=!(d.v[cur]||CV[cur]);msg('Salvando na nuvem…');const r=await cloudSet(cur,on);
+   if(on){d.v[cur]=1;if(r=='ok')CV[cur]=1}else{delete d.v[cur];if(r=='ok')delete CV[cur]}sv(d);
+   msg(r=='ok'?(on?'✔ Verificado dado ao ID '+cur+'! Aparece na hora para o jogador.':'Verificado removido do ID '+cur+' (some na hora para ele).'):r=='perm'?'Salvou só neste aparelho. Falta liberar a coleção "verified" nas regras do Firestore (veja o UID abaixo).':r=='off'?'Salvou só neste aparelho: você não está na conta online.':'Salvou só neste aparelho (falha de conexão). Tente de novo.',r!='ok');
+   done();return}
   if(!acc){msg('Esse ID não tem conta neste aparelho.',1);return}
   if(a=='cur'){const n=Math.abs(parseInt(q('#owamt').value,10)||0),k=b.dataset.k,s=+b.dataset.s;if(!n){msg('Digite uma quantidade.',1);return}mod(cur,d=>{d[k]=Math.max(0,(d[k]|0)+s*n)});msg((s>0?'Adicionado ':'Removido ')+n+(k=='dia'?' 💎':' 🪙')+' — '+acc.name+'.');done();return}
   if(a=='give'||a=='take'||a=='all'){const nm=q('#owcl').value;mod(cur,d=>{d.inv=d.inv||[];if(a=='all'){for(const r of ROUPAS)if(!d.inv.includes(r))d.inv.push(r)}else if(a=='give'){if(!d.inv.includes(nm))d.inv.push(nm)}else d.inv=d.inv.filter(x=>x!=nm)});msg(a=='all'?'Todas as roupas entregues.':a=='give'?nm+' entregue.':nm+' removida.');done();return}
@@ -579,7 +592,7 @@ function panel(el,ctx){
  lists();info();
 }
 const hex=()=>'<svg class="vkx" viewBox="0 0 100 100" width="30" height="30"><defs><linearGradient id="vkg" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="vkc"><polygon points="50,9 86,29 86,71 50,91 14,71 14,29"/></clipPath></defs><polygon points="50,2 93,26 93,74 50,98 7,74 7,26" fill="#ffd21f" stroke="#a87900" stroke-width="3"/><polygon points="50,9 86,29 86,71 50,91 14,71 14,29" fill="#4a1f08"/><path d="M27 33l23 38 23-38" fill="none" stroke="#ff9a1a" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><g clip-path="url(#vkc)"><rect x="-50" y="0" width="26" height="100" fill="url(#vkg)" transform="rotate(20 50 50)"><animate attributeName="x" from="-50" to="130" dur="1.8s" repeatCount="indefinite"/></rect></g></svg>';
-return{owner:own,ver,banned,badge,hex,paint,applyTicker,panel};
+return{owner:own,ver,banned,badge,hex,paint,applyTicker,panel,setCloud:m=>{CV=m||{}},local:()=>Object.keys(ld().v).map(Number)};
 })();
 </script>
 
@@ -4480,6 +4493,25 @@ safe(()=>{
 })();
 
 </script><script>try{VX.applyTicker();VX.paint(+localStorage.getItem('tempesta_sess'))}catch(e){}</script>
+<script id="vx-sync">
+/* selo de verificado na NUVEM: o dono dá o selo e ele aparece na hora para o jogador (coleção "verified" no Firestore) */
+(()=>{try{
+let on=0,mig=0,errAt=0;
+const go=()=>{
+ if(on||Date.now()-errAt<15000)return;
+ const c=window.VXCLOUD;if(!(c&&c.active&&c.active()&&c.db&&c.db()))return;
+ on=1;const db=c.db();
+ db.collection('verified').onSnapshot(snap=>{
+  const m={};snap.forEach(d=>{m[+d.id]=1});VX.setCloud(m);
+  try{VX.paint(S.id)}catch(e){}
+  try{window.VXFR&&VXFR.render()}catch(e){}
+  /* dono: sobe para a nuvem os selos que já tinha dado só neste aparelho */
+  if(!mig&&VX.owner(S.id)){mig=1;VX.local().forEach(id=>{if(!m[id])db.collection('verified').doc(String(id)).set({pid:id,t:Date.now()}).catch(()=>{})})}
+ },e=>{console.warn('verified',e);on=0;errAt=Date.now()});
+};
+setInterval(go,1500);go();
+}catch(e){console.error('vx-sync',e)}})();
+</script>
 
 <!-- ===== LA CASA DE PAPEL × VIOXAR ROYALE: efeitos, animações e integração com o Cofre (peças 3D ficam no módulo vioxar-personagem) ===== -->
 <style id="lcdp-css">
