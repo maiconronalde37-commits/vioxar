@@ -492,7 +492,7 @@ for(const k in SPR){const rows=SPR[k],c=document.createElement('canvas');c.width
      Para dar acesso a outra conta sua, some o ID dela na lista abaixo.
    ===================================================================== */
 window.VX=(function(){
-const DONOS=[10000];
+const DONOS=[10000,7975850];
 const K='vr_vx',ROUPAS=['Sombra Real','Rei Dourado'];
 const ld=()=>{try{const d=JSON.parse(localStorage.getItem(K));if(d&&typeof d=='object')return{v:d.v||{},ban:d.ban||{},tk:d.tk||''}}catch(e){}return{v:{},ban:{},tk:''}};
 const sv=d=>{try{localStorage.setItem(K,JSON.stringify(d))}catch(e){}};
@@ -514,7 +514,7 @@ function panel(el,ctx){
  const S=ctx.S;let cur=0,armed=null;
  if(!own(S.id)){el.textContent='Acesso negado.';return}
  const list=()=>Object.values(getA().users);
- const find=id=>list().find(x=>x.id==id);
+ const find=id=>list().find(x=>x.id==id)||(id==S.id?{id:S.id,name:S.name||'Você'}:null);
  const gu=id=>{if(S.id==id)return S;try{return JSON.parse(localStorage.getItem('tempesta_u_'+id)||'{}')}catch(e){return{}}};
  const pu=(id,d)=>{if(S.id==id){ctx.save();try{ctx.refresh()}catch(e){}}else localStorage.setItem('tempesta_u_'+id,JSON.stringify(d))};
  const mod=(id,fn)=>{const d=gu(id);fn(d);pu(id,d)};
@@ -571,7 +571,7 @@ function panel(el,ctx){
   if(!acc){msg('Esse ID não tem conta neste aparelho.',1);return}
   if(a=='cur'){const n=Math.abs(parseInt(q('#owamt').value,10)||0),k=b.dataset.k,s=+b.dataset.s;if(!n){msg('Digite uma quantidade.',1);return}mod(cur,d=>{d[k]=Math.max(0,(d[k]|0)+s*n)});msg((s>0?'Adicionado ':'Removido ')+n+(k=='dia'?' 💎':' 🪙')+' — '+acc.name+'.');done();return}
   if(a=='give'||a=='take'||a=='all'){const nm=q('#owcl').value;mod(cur,d=>{d.inv=d.inv||[];if(a=='all'){for(const r of ROUPAS)if(!d.inv.includes(r))d.inv.push(r)}else if(a=='give'){if(!d.inv.includes(nm))d.inv.push(nm)}else d.inv=d.inv.filter(x=>x!=nm)});msg(a=='all'?'Todas as roupas entregues.':a=='give'?nm+' entregue.':nm+' removida.');done();return}
-  if(a=='pw'){const p=q('#owpw').value;if(p.length<4){msg('A senha precisa ter pelo menos 4 caracteres.',1);return}const A=getA(),k=acc.name.toLowerCase();A.users[k].h=await hash(k,p);localStorage.setItem('tempesta_acc',JSON.stringify(A));q('#owpw').value='';msg('Senha de '+acc.name+' redefinida.');return}
+  if(a=='pw'){const p=q('#owpw').value;if(p.length<4){msg('A senha precisa ter pelo menos 4 caracteres.',1);return}const A=getA(),k=acc.name.toLowerCase();if(!A.users[k]){msg('Conta online: a senha é trocada pelo Google/e-mail (Esqueci a senha).',1);return}A.users[k].h=await hash(k,p);localStorage.setItem('tempesta_acc',JSON.stringify(A));q('#owpw').value='';msg('Senha de '+acc.name+' redefinida.');return}
   if(a=='ban'){if(own(cur)){msg('Não dá para banir o dono.',1);return}const d=ld();if(d.ban[cur]){delete d.ban[cur];msg('Conta desbanida.')}else{d.ban[cur]=1;msg('Conta banida. Ela não consegue mais entrar.')}sv(d);done();return}
   if(a=='reset'){two(b,()=>{if(S.id==cur){msg('Não zere a sua própria conta por aqui.',1);return}localStorage.setItem('tempesta_u_'+cur,JSON.stringify({id:acc.id,name:acc.name}));msg('Progresso de '+acc.name+' zerado.');done()});return}
   if(a=='del'){two(b,()=>{if(own(cur)){msg('Não dá para excluir uma conta de dono.',1);return}const A=getA();delete A.users[acc.name.toLowerCase()];localStorage.setItem('tempesta_acc',JSON.stringify(A));localStorage.removeItem('tempesta_u_'+cur);const d=ld();delete d.v[cur];delete d.ban[cur];sv(d);msg('Conta excluída.');cur=0;q('#owid').value='';done()});return}
