@@ -495,13 +495,23 @@ window.VX=(function(){
 const DONOS=[10000,7975850];
 let CV={};/* verificados da nuvem (Firestore: coleção verified) */
 const K='vr_vx',ROUPAS=['Sombra Real','Rei Dourado'];
+const BONUS=11000;/* diamantes que caem quando o dono DÁ o verificado */
+const lb=id=>ld().v[+id]==2;/* 2 = verificado dado com bônus de diamantes */
+const claim=()=>{try{
+ if(typeof S=='undefined'||!S.id||own(S.id)||S.vfb)return 0;
+ const id=+S.id;if(!(CV[id]==2||lb(id)))return 0;
+ S.vfb=1;S.dia=(S.dia|0)+BONUS;
+ try{save()}catch(e){}try{refresh()}catch(e){}try{window.VXCLOUD&&VXCLOUD.active()&&VXCLOUD.flush()}catch(e){}
+ const h='<p>Você recebeu o selo de <b>Verificado</b> ✔ e ganhou 💎 '+BONUS.toLocaleString('pt-BR')+' diamantes!</p>';
+ try{modal('Verificado! ✔',h)}catch(e){}
+ return 1}catch(e){return 0}};
 const ld=()=>{try{const d=JSON.parse(localStorage.getItem(K));if(d&&typeof d=='object')return{v:d.v||{},ban:d.ban||{},tk:d.tk||''}}catch(e){}return{v:{},ban:{},tk:''}};
 const sv=d=>{try{localStorage.setItem(K,JSON.stringify(d))}catch(e){}};
 const own=id=>DONOS.includes(+id);
 const ver=id=>{id=+id;return !!id&&(own(id)||!!ld().v[id]||!!CV[id])};
 const banned=id=>!!ld().ban[+id]&&!own(id);
 const cdb=()=>{try{return window.VXCLOUD&&VXCLOUD.active()&&VXCLOUD.db&&VXCLOUD.db()}catch(e){return null}};
-const cloudSet=async(id,on)=>{const db=cdb();if(!db)return'off';const r=db.collection('verified').doc(String(id));try{if(on)await r.set({pid:+id,t:Date.now()});else await r.delete();return'ok'}catch(e){console.warn('verified',e);return e&&e.code=='permission-denied'?'perm':'err'}};
+const cloudSet=async(id,on)=>{const db=cdb();if(!db)return'off';const r=db.collection('verified').doc(String(id));try{if(on)await r.set({pid:+id,t:Date.now(),bonus:BONUS});else await r.delete();return'ok'}catch(e){console.warn('verified',e);return e&&e.code=='permission-denied'?'perm':'err'}};
 const V='<svg viewBox="0 0 24 24"><path d="M5.5 7.5L12 18l6.5-10.5" fill="none" stroke="#4a2a00" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const badge=(id,inl)=>ver(id)?'<span class="vfb'+(inl?' in':'')+'" title="Verificado">'+V+'</span>':'';
 const paint=id=>{const av=document.querySelector('#lobby .prof .av');if(!av)return;av.style.position='relative';av.querySelectorAll('.vfb').forEach(e=>e.remove());if(id&&ver(id))av.insertAdjacentHTML('beforeend',badge(id))};
@@ -578,8 +588,8 @@ function panel(el,ctx){
   const acc=find(cur);
   if(a=='vf'){if(own(cur)){msg('O dono já é sempre verificado.');return}
    const d=ld(),on=!(d.v[cur]||CV[cur]);msg('Salvando na nuvem…');const r=await cloudSet(cur,on);
-   if(on){d.v[cur]=1;if(r=='ok')CV[cur]=1}else{delete d.v[cur];if(r=='ok')delete CV[cur]}sv(d);
-   msg(r=='ok'?(on?'✔ Verificado dado ao ID '+cur+'! Aparece na hora para o jogador.':'Verificado removido do ID '+cur+' (some na hora para ele).'):r=='perm'?'Salvou só neste aparelho. Falta liberar a coleção "verified" nas regras do Firestore (veja o UID abaixo).':r=='off'?'Salvou só neste aparelho: você não está na conta online.':'Salvou só neste aparelho (falha de conexão). Tente de novo.',r!='ok');
+   if(on){d.v[cur]=2;if(r=='ok')CV[cur]=2}else{delete d.v[cur];if(r=='ok')delete CV[cur]}sv(d);
+   msg(r=='ok'?(on?'✔ Verificado dado ao ID '+cur+'! 💎 '+BONUS.toLocaleString('pt-BR')+' diamantes caem para o jogador (uma vez só).':'Verificado removido do ID '+cur+' (some na hora para ele).'):r=='perm'?'Salvou só neste aparelho. Falta liberar a coleção "verified" nas regras do Firestore (veja o UID abaixo).':r=='off'?'Salvou só neste aparelho: você não está na conta online.':'Salvou só neste aparelho (falha de conexão). Tente de novo.',r!='ok');
    done();return}
   if(!acc){msg('Esse ID não tem conta neste aparelho.',1);return}
   if(a=='cur'){const n=Math.abs(parseInt(q('#owamt').value,10)||0),k=b.dataset.k,s=+b.dataset.s;if(!n){msg('Digite uma quantidade.',1);return}mod(cur,d=>{d[k]=Math.max(0,(d[k]|0)+s*n)});msg((s>0?'Adicionado ':'Removido ')+n+(k=='dia'?' 💎':' 🪙')+' — '+acc.name+'.');done();return}
@@ -592,7 +602,7 @@ function panel(el,ctx){
  lists();info();
 }
 const hex=()=>'<svg class="vkx" viewBox="0 0 100 100" width="30" height="30"><defs><linearGradient id="vkg" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="vkc"><polygon points="50,9 86,29 86,71 50,91 14,71 14,29"/></clipPath></defs><polygon points="50,2 93,26 93,74 50,98 7,74 7,26" fill="#ffd21f" stroke="#a87900" stroke-width="3"/><polygon points="50,9 86,29 86,71 50,91 14,71 14,29" fill="#4a1f08"/><path d="M27 33l23 38 23-38" fill="none" stroke="#ff9a1a" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><g clip-path="url(#vkc)"><rect x="-50" y="0" width="26" height="100" fill="url(#vkg)" transform="rotate(20 50 50)"><animate attributeName="x" from="-50" to="130" dur="1.8s" repeatCount="indefinite"/></rect></g></svg>';
-return{owner:own,ver,banned,badge,hex,paint,applyTicker,panel,setCloud:m=>{CV=m||{}},local:()=>Object.keys(ld().v).map(Number)};
+return{owner:own,ver,claim,lb,BONUS,banned,badge,hex,paint,applyTicker,panel,setCloud:m=>{CV=m||{}},local:()=>Object.keys(ld().v).map(Number)};
 })();
 </script>
 
@@ -4502,14 +4512,15 @@ const go=()=>{
  const c=window.VXCLOUD;if(!(c&&c.active&&c.active()&&c.db&&c.db()))return;
  on=1;const db=c.db();
  db.collection('verified').onSnapshot(snap=>{
-  const m={};snap.forEach(d=>{m[+d.id]=1});VX.setCloud(m);
+  const m={};snap.forEach(d=>{const x=d.data()||{};m[+d.id]=x.bonus?2:1});VX.setCloud(m);try{VX.claim()}catch(e){}
   try{VX.paint(S.id)}catch(e){}
   try{window.VXFR&&VXFR.render()}catch(e){}
   /* dono: sobe para a nuvem os selos que já tinha dado só neste aparelho */
-  if(!mig&&VX.owner(S.id)){mig=1;VX.local().forEach(id=>{if(!m[id])db.collection('verified').doc(String(id)).set({pid:id,t:Date.now()}).catch(()=>{})})}
+  if(!mig&&VX.owner(S.id)){mig=1;VX.local().forEach(id=>{if(!m[id])db.collection('verified').doc(String(id)).set(VX.lb(id)?{pid:id,t:Date.now(),bonus:VX.BONUS}:{pid:id,t:Date.now()}).catch(()=>{})})}
  },e=>{console.warn('verified',e);on=0;errAt=Date.now()});
 };
 setInterval(go,1500);go();
+setInterval(()=>{try{VX.claim()}catch(e){}},3000);
 }catch(e){console.error('vx-sync',e)}})();
 </script>
 
