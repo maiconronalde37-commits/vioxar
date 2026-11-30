@@ -1058,7 +1058,7 @@ function build(o={}){T=o.THREE||THREE;mats();
   for(const k in K){const p=k=='mg'?mag:B[k];for(const x of K[k]){const m=new T.Mesh(x.bg,x.m);m.castShadow=x.glow!=1;p.add(m);own.push(m)}}};
  u.equip=(slot,id)=>{if(SLOTS[slot]&&SLOTS[slot][id]){look[slot]=id;rebuild();return true}return false};
  u.skin=id=>{if(!SKINS[id])return false;apply(SKINS[id]);rebuild();return true};
- u.look=look;rebuild();
+ u.look=look;u.colors=colors;rebuild();
  u.dispose=()=>{own=[]};
 
  // ---------- animação (roda depois do anim() do jogo) ----------
@@ -1695,33 +1695,33 @@ sorte(){
 .lkm{position:absolute;left:calc(var(--lw) + 2vw);right:2vw;top:calc(52px + env(safe-area-inset-top));bottom:50px;display:flex;gap:1.2vw}
 .lkg{flex:0 0 54%;min-width:0;display:flex;flex-direction:column}
 .lkh{display:flex;align-items:center;gap:8px;margin-bottom:4px}
-.mt{margin:0;padding:1px 16px 1px 10px;font:italic 800 clamp(18px,5.6vh,30px)/1.1 var(--f);color:#fff;background:linear-gradient(90deg,#4b2bb0,#2a1470);border-left:4px solid #ffd34a;text-shadow:0 2px 0 #000;transform:skewX(-8deg)}
-.mo{pointer-events:auto;width:clamp(18px,5vh,26px);aspect-ratio:1;padding:0;background:#ffc233;border:2px solid #fff3b0;color:#3a2200;font:800 clamp(12px,3.4vh,17px) var(--f)}
-.vp{pointer-events:auto;margin-left:auto;padding:2px 10px;background:#efe6d2;color:#2a1c05;border:1px solid #fff;border-radius:3px;font:700 clamp(10px,2.8vh,14px) var(--f);letter-spacing:.5px;box-shadow:0 2px 0 #8a7a55}
-.gb{flex:1;min-height:0;position:relative;padding:2.2%;border:2px solid #5b4cc4;background:linear-gradient(#1c1458,#0e0a33);box-shadow:0 0 18px rgba(120,80,255,.45),inset 0 0 20px #000;display:grid;grid-template:repeat(3,1fr)/repeat(4,1fr);gap:2.2%}
-.gc{pointer-events:auto;position:relative;min-width:0;min-height:0;border:2px solid #3c3290;background:linear-gradient(#1b1d5e,#0f1140);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
-.gc::after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--rc)}
-.gc i{font-style:normal;font-size:clamp(18px,6.4vh,36px);filter:drop-shadow(0 0 6px var(--rc))}
-.gc small{font:600 clamp(7px,1.9vh,10px)/1.05 system-ui,sans-serif;color:#d6d2ff;text-align:center;padding:0 2px 4px}
-.ck{position:absolute;left:4px;bottom:6px;width:clamp(9px,2.8vh,14px);aspect-ratio:1;border-radius:50%;border:2px solid #8f7bff;background:#2a1f78;color:#2a1700;font:900 clamp(6px,1.9vh,10px)/1 system-ui,sans-serif;display:grid;place-items:center}
-.ow{position:absolute;right:3px;top:2px;font-style:normal;font-size:clamp(8px,2.4vh,12px);color:#5dff8a}
-.gt{border-color:#ffd34a;background:radial-gradient(circle at 50% 40%,#8a6a10,#3a2a05);box-shadow:0 0 14px #ffc233,inset 0 0 12px rgba(255,210,74,.5)}
-.gt svg{flex:1;min-height:0;width:90%}.gt .gr{position:absolute;top:0;left:0;right:0;font:700 clamp(7px,2vh,10px) var(--f);background:linear-gradient(90deg,#ff9d2e,#ffe27a,#ff9d2e);color:#2a1700;text-align:center;font-style:normal}
-.gt small{position:absolute;bottom:3px;right:4px;padding:0;color:#ffe27a}
-.gc.pk{border-color:#ffe27a;box-shadow:0 0 10px #ffe27a}.gc.pk .ck{background:#ffc233;border-color:#fff}
-.gc.gone{opacity:.35;filter:grayscale(1)}.gc.gone::before{content:'✖';position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(20px,7vh,36px);color:#ff4d5e;z-index:2}
-.pop{pointer-events:none;position:absolute;left:16%;right:16%;top:36%;z-index:3;text-align:center;padding:6px 8px;background:rgba(28,12,60,.88);border:1px solid #9a86ff;color:#e6e0ff;font:600 clamp(9px,2.5vh,13px)/1.25 system-ui,sans-serif}
-.pop b{color:#ffa23a}.pop button{pointer-events:auto;margin-top:5px;width:78%;padding:3px 0;background:linear-gradient(#ececf2,#a9a9b8);color:#222;border:2px solid #fff;font:800 clamp(11px,3.2vh,16px) var(--f);letter-spacing:1px}.pop button:disabled{filter:brightness(.55)}
-.nt{margin:4px 0 0;text-align:center;font:600 clamp(7px,1.9vh,10px)/1.15 system-ui,sans-serif;color:#cfc8ff;text-transform:uppercase}
+#sc .mt{margin:0;padding:1px 16px 1px 10px;font:italic 800 clamp(18px,5.6vh,30px)/1.1 var(--f);color:#fff;background:linear-gradient(90deg,#4b2bb0,#2a1470);border-left:4px solid #ffd34a;text-shadow:0 2px 0 #000;transform:skewX(-8deg)}
+#sc .mo{pointer-events:auto;width:clamp(18px,5vh,26px);aspect-ratio:1;padding:0;background:#ffc233;border:2px solid #fff3b0;color:#3a2200;font:800 clamp(12px,3.4vh,17px) var(--f)}
+#sc .vp{pointer-events:auto;margin-left:auto;padding:2px 10px;background:#efe6d2;color:#2a1c05;border:1px solid #fff;border-radius:3px;font:700 clamp(10px,2.8vh,14px) var(--f);letter-spacing:.5px;box-shadow:0 2px 0 #8a7a55}
+#sc .gb{flex:1;min-height:0;position:relative;padding:2.2%;border:2px solid #5b4cc4;background:linear-gradient(#1c1458,#0e0a33);box-shadow:0 0 18px rgba(120,80,255,.45),inset 0 0 20px #000;display:grid;grid-template:repeat(3,1fr)/repeat(4,1fr);gap:2.2%}
+#sc .gc{pointer-events:auto;position:relative;min-width:0;min-height:0;border:2px solid #3c3290;background:linear-gradient(#1b1d5e,#0f1140);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+#sc .gc::after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--rc)}
+#sc .gc i{font-style:normal;font-size:clamp(18px,6.4vh,36px);filter:drop-shadow(0 0 6px var(--rc))}
+#sc .gc small{font:600 clamp(7px,1.9vh,10px)/1.05 system-ui,sans-serif;color:#d6d2ff;text-align:center;padding:0 2px 4px}
+#sc .ck{position:absolute;left:4px;bottom:6px;width:clamp(9px,2.8vh,14px);aspect-ratio:1;border-radius:50%;border:2px solid #8f7bff;background:#2a1f78;color:#2a1700;font:900 clamp(6px,1.9vh,10px)/1 system-ui,sans-serif;display:grid;place-items:center}
+#sc .ow{position:absolute;right:3px;top:2px;font-style:normal;font-size:clamp(8px,2.4vh,12px);color:#5dff8a}
+#sc .gt{border-color:#ffd34a;background:radial-gradient(circle at 50% 40%,#8a6a10,#3a2a05);box-shadow:0 0 14px #ffc233,inset 0 0 12px rgba(255,210,74,.5)}
+#sc .gt svg{flex:1;min-height:0;width:90%}#sc .gt .gr{position:absolute;top:0;left:0;right:0;font:700 clamp(7px,2vh,10px) var(--f);background:linear-gradient(90deg,#ff9d2e,#ffe27a,#ff9d2e);color:#2a1700;text-align:center;font-style:normal}
+#sc .gt small{position:absolute;bottom:3px;right:4px;padding:0;color:#ffe27a}
+#sc .gc.pk{border-color:#ffe27a;box-shadow:0 0 10px #ffe27a}#sc .gc.pk .ck{background:#ffc233;border-color:#fff}
+#sc .gc.gone{opacity:.35;filter:grayscale(1)}#sc .gc.gone::before{content:'✖';position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(20px,7vh,36px);color:#ff4d5e;z-index:2}
+#sc .pop{pointer-events:none;position:absolute;left:16%;right:16%;top:36%;z-index:3;text-align:center;padding:6px 8px;background:rgba(28,12,60,.88);border:1px solid #9a86ff;color:#e6e0ff;font:600 clamp(9px,2.5vh,13px)/1.25 system-ui,sans-serif}
+#sc .pop b{color:#ffa23a}#sc .pop button{pointer-events:auto;margin-top:5px;width:78%;padding:3px 0;background:linear-gradient(#ececf2,#a9a9b8);color:#222;border:2px solid #fff;font:800 clamp(11px,3.2vh,16px) var(--f);letter-spacing:1px}#sc .pop button:disabled{filter:brightness(.55)}
+#sc .nt{margin:4px 0 0;text-align:center;font:600 clamp(7px,1.9vh,10px)/1.15 system-ui,sans-serif;color:#cfc8ff;text-transform:uppercase}
 .lkt2{flex:0 0 7%;display:flex;flex-direction:column;gap:2%;margin:calc(clamp(18px,5.6vh,30px) + 8px) 0 clamp(14px,4vh,22px)}
 .lkt2 div{flex:1;display:grid;place-items:center;border:1px solid #7a4cd0;background:repeating-linear-gradient(135deg,#3b1670 0 5px,#240c4a 5px 10px);font-size:clamp(12px,4vh,22px)}
 .lkv{flex:1;min-width:0;position:relative;display:flex;flex-direction:column;align-items:center}
-.cv{flex:1;min-height:0;width:100%;position:relative;display:flex;align-items:flex-end;justify-content:center}
-.cv::before{content:'';position:absolute;bottom:1%;left:4%;right:4%;height:16%;border-radius:50%;border:2px solid rgba(190,160,255,.45);background:radial-gradient(ellipse,rgba(170,130,255,.75),rgba(80,50,180,.25) 60%,transparent 72%)}
-.cv svg{position:relative;height:100%;width:74%;overflow:visible;filter:drop-shadow(0 0 16px rgba(192,107,255,.7))}
-.nm{width:100%;box-sizing:border-box;padding:2px 8px;background:linear-gradient(90deg,#4a1e9c,#2a1070);border-left:3px solid #ffd34a;color:#fff;font:italic 700 clamp(12px,3.6vh,18px) var(--f)}
-.ds2{width:100%;box-sizing:border-box;padding:2px 8px;background:rgba(20,10,50,.75);color:#d8d0ff;font:600 clamp(8px,2.1vh,11px) system-ui,sans-serif}
-.mf{position:absolute;top:0;right:0;z-index:2;padding:1px 8px;background:rgba(0,0,0,.7);border:1px solid #ffd34a;color:#ffd34a;font:600 clamp(9px,2.4vh,12px) system-ui,sans-serif;white-space:nowrap}
+#sc .cv{flex:1;min-height:0;width:100%;position:relative;display:flex;align-items:flex-end;justify-content:center}
+#sc .cv::before{content:'';position:absolute;bottom:1%;left:4%;right:4%;height:16%;border-radius:50%;border:2px solid rgba(190,160,255,.45);background:radial-gradient(ellipse,rgba(170,130,255,.75),rgba(80,50,180,.25) 60%,transparent 72%)}
+#sc .cv svg{position:relative;height:100%;width:74%;overflow:visible;filter:drop-shadow(0 0 16px rgba(192,107,255,.7))}
+#sc .nm{width:100%;box-sizing:border-box;padding:2px 8px;background:linear-gradient(90deg,#4a1e9c,#2a1070);border-left:3px solid #ffd34a;color:#fff;font:italic 700 clamp(12px,3.6vh,18px) var(--f)}
+#sc .ds2{width:100%;box-sizing:border-box;padding:2px 8px;background:rgba(20,10,50,.75);color:#d8d0ff;font:600 clamp(8px,2.1vh,11px) system-ui,sans-serif}
+#sc .mf{position:absolute;top:0;right:0;z-index:2;padding:1px 8px;background:rgba(0,0,0,.7);border:1px solid #ffd34a;color:#ffd34a;font:600 clamp(9px,2.4vh,12px) system-ui,sans-serif;white-space:nowrap}
 .lkb{position:absolute;right:2vw;bottom:5px;display:flex;gap:2vw}
 .lkb button{pointer-events:auto;position:relative;min-width:clamp(96px,16vw,150px);padding:clamp(3px,1vh,6px) 6px;border:2px solid #bfeaff;border-radius:4px;background:linear-gradient(#27b4ff,#0a5ec2);color:#fff;font:800 clamp(15px,4.4vh,24px)/1.05 var(--f);box-shadow:0 3px 0 #06356e,0 0 12px rgba(60,170,255,.5)}
 .lkb button+button{background:linear-gradient(#ffd54a,#f09a00);border-color:#fff3b0;color:#3a2100;box-shadow:0 3px 0 #8a5200,0 0 12px rgba(255,190,40,.5)}
@@ -3388,19 +3388,22 @@ const ICE={cfg:{start:3,max:9,cd:3,hp:300,life:30,len:4,h:2.6,thick:.8,build:.55
  try{ICE.sk=(+localStorage.getItem('vr_iceskin')||0)%4}catch(e){}
  const adj=a=>{const c=ICE.cfg;if(a=='-')ICE.dist=Math.max(c.dmin,ICE.dist-1);else if(a=='+')ICE.dist=Math.min(c.dmax,ICE.dist+1);else if(a=='r')ICE.flip^=1;else ICE.cancel();beep(700,.04)};
  addEventListener('keydown',e=>{if(e.code=='KeyV')ICE.press();else if(ICE.ph){if(e.code=='KeyR')adj('r');else if(e.code=='Equal'||e.code=='NumpadAdd')adj('+');else if(e.code=='Minus'||e.code=='NumpadSubtract')adj('-');else if(e.code=='Escape')adj('x');else if(e.code=='Enter')ICE.confirm()}});}
-setChar();{// roda de emotes: toque no personagem para abrir; 6 casas (2 danças prontas)
-const EM=[[1,'💃','Dança'],[2,'👋','Aceno'],[0],[0],[0],[0]],w=document.createElement('div'),R=100,r=44,Pt=(a,q)=>[110+q*Math.sin(a),110-q*Math.cos(a)];
+setChar();{// roda de emotes: toque no personagem (lobby) ou na carinha (partida); 6 casas (Risadinha)
+const EM=[[3,'😂','Risadinha'],[0],[0],[0],[0],[0]],w=document.createElement('div'),R=100,r=44,Pt=(a,q)=>[110+q*Math.sin(a),110-q*Math.cos(a)];
 w.hidden=true;w.style.cssText='position:absolute;inset:0;z-index:7;pointer-events:auto;background:rgba(3,8,22,.35)';$('#lobby').appendChild(w);
 let ot=0;const ok=()=>!w.hidden&&performance.now()-ot>500,close=()=>{w.hidden=true},draw=()=>{const cur=me.userData.emote|0;let h='';
  EM.forEach((m,i)=>{const a0=i*Math.PI/3-Math.PI/6,a1=a0+Math.PI/3,[x0,y0]=Pt(a0,R),[x1,y1]=Pt(a1,R),[x2,y2]=Pt(a1,r),[x3,y3]=Pt(a0,r),[tx,ty]=Pt((a0+a1)/2,72),on=m[0]&&m[0]==cur;
   h+=`<g data-i=${i} style='pointer-events:auto;cursor:pointer'><path d='M${x0} ${y0}A${R} ${R} 0 0 1 ${x1} ${y1}L${x2} ${y2}A${r} ${r} 0 0 0 ${x3} ${y3}Z' fill='${on?'#ffc233':m[0]?'rgba(20,16,44,.88)':'rgba(20,16,44,.55)'}' stroke='#0b1430' stroke-width=2.5 />`+
   (m[0]?`<text x=${tx} y=${ty+2} text-anchor=middle font-size=26>${m[1]}</text><text x=${tx} y=${ty+16} text-anchor=middle font-size=8 font-weight=700 fill='${on?'#1a1000':'#fff'}'>${m[2].toUpperCase()}</text>`:`<text x=${tx} y=${ty+6} text-anchor=middle font-size=18 fill='rgba(255,255,255,.3)'>＋</text>`)+`</g>`});
- w.innerHTML=`<svg viewBox='0 0 220 220' style='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(88vh,80vw);pointer-events:none;overflow:visible'><circle cx=110 cy=110 r=${R+3} fill='rgba(0,0,0,.35)'/>${h}</svg>`;
- w.querySelectorAll('g').forEach(g=>g.onclick=e=>{e.stopPropagation();if(!ok())return;const m=EM[g.dataset.i];if(!m[0]){beep(220,.05);return}const u=me.userData;u.emote=u.emote==m[0]?0:m[0];beep(660,.06);close()})};
+ const rx=mode=='game'&&window.EMW.react,mid=`<g class=emc style='pointer-events:auto;cursor:pointer'><circle cx=110 cy=110 r=${r-5} fill='#2a1260' stroke='#9a3dff' stroke-width=2.5 /><text x=110 y=111 text-anchor=middle font-size=20 fill='#fff'>${rx?'😊':'ⓘ'}</text><text x=110 y=127 text-anchor=middle font-size=8 font-weight=700 fill='#fff'>${rx?'REAÇÃO':'DETALHES'}</text></g>`;
+ w.innerHTML=`<svg viewBox='0 0 220 220' style='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(88vh,80vw);pointer-events:none;overflow:visible'><circle cx=110 cy=110 r=${R+3} fill='rgba(0,0,0,.35)'/>${h}${mid}</svg>`;
+ w.querySelector('.emc').onclick=e=>{e.stopPropagation();if(!ok())return;if(rx){close();rx()}else{close();window.RISADA&&RISADA.open()}};
+ w.querySelectorAll('g[data-i]').forEach(g=>g.onclick=e=>{e.stopPropagation();if(!ok())return;const m=EM[g.dataset.i];if(!m[0]){beep(220,.05);return}beep(660,.06);close();window.RISADA&&RISADA.tap()})};
+window.EMW={react:null,close,open(){const hud=$('#hud'),g=mode=='game';(g?hud:$('#lobby')).appendChild(w);w.style.zIndex=g?30:7;draw();ot=performance.now();w.hidden=false}};
 w.onclick=e=>{if(e.target===w&&ok()){beep(330,.05);close()}};
 const z=$('#rz');let d0=null;z.addEventListener('pointerdown',e=>{d0=[e.clientX,e.clientY]});
 z.addEventListener('pointerup',e=>{if(!d0||mode!='lobby')return;const m=Math.hypot(e.clientX-d0[0],e.clientY-d0[1]);d0=null;if(m>8)return;
- rc.setFromCamera({x:e.clientX/innerWidth*2-1,y:-(e.clientY/innerHeight*2-1)},cam);if(rc.intersectObject(me,true).length){draw();ot=performance.now();w.hidden=false;beep(660,.05)}})}applyQ();refresh();setMode('lobby');requestAnimationFrame(loop);
+ rc.setFromCamera({x:e.clientX/innerWidth*2-1,y:-(e.clientY/innerHeight*2-1)},cam);if(rc.intersectObject(me,true).length){EMW.open();beep(660,.05)}})}applyQ();refresh();setMode('lobby');requestAnimationFrame(loop);
 
 // ---------- perfil do jogador (toque no nome) ----------
 Object.assign(MENU,{perfil(){
@@ -5115,5 +5118,194 @@ try{
  var iem=document.getElementById('iem');
  if(iem)iem.innerHTML='<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="currentColor"/><circle cx="17" cy="19" r="3" fill="#aeb6b8"/><circle cx="31" cy="19" r="3" fill="#aeb6b8"/><path d="M13 28q11 12 22 0" fill="none" stroke="#aeb6b8" stroke-width="3.500" stroke-linecap="round"/></svg>';
 }catch(e){console.error('HUD foto',e)}
+</script>
+<script id="emote-risadinha">
+/* ===== EMOTE "RISADINHA" (módulo adicional; usa o esqueleto existente e não altera as outras animações) =====
+   Roteiro (4 s): mão na barriga -> mão na boca -> cabeça para trás -> tronco e ombros balançando -> aponta para frente. */
+(()=>{
+if(typeof anim!=='function'||typeof THREE==='undefined'){console.error('RISADINHA: jogo não carregado');return}
+const T=THREE,q=s=>document.querySelector(s),{sin,cos,min,max,PI}=Math;
+const ID=3/* valor de userData.emote (1, 2 e 9 já existem) */,DUR=4;
+// risadas: [tempo(s), tom(Hz), duração(s), força] -> o MESMO roteiro toca o som e sacode o corpo (sincronia)
+const HA=[[.62,330,.14,1],[.80,352,.14,.95],[.98,330,.14,.9],[1.16,305,.14,.8],[1.34,282,.16,.7],
+ [1.66,392,.13,1],[1.82,410,.13,1],[1.98,380,.13,.95],[2.14,352,.13,.85],[2.30,322,.13,.75],[2.46,298,.14,.65],[2.66,262,.34,.6],
+ [3.30,372,.24,1]];
+const sm=(a,b,x)=>{const k=max(0,min(1,(x-a)/(b-a)));return k*k*(3-2*k)};
+const pulse=t=>{let v=0;for(const[s,,d,g]of HA){const k=(t-s)/(d+.04);if(k>0&&k<1)v+=sin(PI*k)*g}return v};
+
+// ---------- peças temporárias: rosto rindo e dedo apontando (só aparecem durante o emote) ----------
+const BOX=new T.BoxGeometry(1,1,1),MATS={};
+const mat=c=>MATS[c]||(MATS[c]=new T.MeshPhongMaterial({color:c,emissive:new T.Color(c).multiplyScalar(.18),shininess:10}));
+const box=(par,c,x,y,z,w,h,d,rz=0)=>{const m=new T.Mesh(BOX,mat(c));m.position.set(x,y,z);m.scale.set(w,h,d);m.rotation.z=rz;par.add(m);return m};
+function parts(u){const col=u.colors||{},look=u.look||{},skin=col.skin!=null?col.skin:0xbd7d52,gold=!!u.punho||look.gloves=='rei';
+ const key=[skin,look.mask,look.helmet,gold].join('|');if(u.ris&&u.ris.key==key)return u.ris;
+ if(u.ris){u.head.remove(u.ris.face);u.hR.remove(u.ris.finger)}
+ const face=new T.Group(),finger=new T.Group(),open=look.mask=='nenhuma',covered=look.mask=='lcdp'||look.helmet=='elmo';let mouth=null;
+ if(!covered){// olhos fechados de tanto rir  ^ ^
+  const ey=open?.159:.174,ez=open?.131:.136;// com máscara, os olhos ficam acima dela
+  for(const s of[1,-1]){box(face,skin,s*.052,ey,ez,.074,open?.05:.032,.008);
+   for(const k of[1,-1])box(face,0x160b08,s*.05+k*.014,ey,ez+.006,.038,.012,.006,-k*.55)}
+  if(open){mouth=new T.Group();mouth.position.set(0,.082,.133);face.add(mouth);// boca aberta (quando não há máscara)
+   box(mouth,0x3a0a0e,0,-.008,0,.092,.048,.008);box(mouth,0xf7f2ee,0,.012,.004,.08,.011,.006);box(mouth,0xe0566a,0,-.022,.004,.056,.016,.006)}}
+ box(finger,gold?0xffc83a:skin,0,-.178,.028,.026,.085,.026);
+ face.visible=finger.visible=false;u.head.add(face);u.hR.add(finger);
+ return u.ris={key,face,mouth,finger}}
+
+// ---------- pose (aplicada DEPOIS do anim() do jogo, com transição suave a partir da pose atual) ----------
+const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),MX=new T.Matrix4(),X=V(),Y=V(),Z=V(),d0=V(),pl=V(),el=V(),w1=V();
+const qUp=new T.Quaternion(),qW=new T.Quaternion(),qFo=new T.Quaternion(),tg=V(),pole=V(),mouthP=V(),pointP=V();
+const orient=(o,dir)=>{Y.copy(dir).multiplyScalar(-1).normalize();Z.set(0,0,1);if(Math.abs(Y.z)>.95)Z.set(0,1,0);Z.addScaledVector(Y,-Z.dot(Y)).normalize();X.crossVectors(Y,Z);MX.makeBasis(X,Y,Z);return o.setFromRotationMatrix(MX)};
+// cinemática inversa de 2 ossos (ombro e cotovelo) até o alvo do pulso; k = quanto mistura com a pose atual
+function reach(up,fore,hand,target,pol,k){
+ const L1=-fore.position.y,L2=-hand.position.y-.012;d0.copy(target).sub(up.position);const real=d0.length(),d=max(.07,min(real,L1+L2-.002));d0.normalize();
+ const ca=max(-1,min(1,(L1*L1+d*d-L2*L2)/(2*L1*d)));pl.copy(pol).addScaledVector(d0,-pol.dot(d0)).normalize();
+ el.copy(up.position).addScaledVector(d0,L1*ca).addScaledVector(pl,L1*Math.sqrt(1-ca*ca));
+ w1.copy(el).sub(up.position);orient(qUp,w1);
+ w1.copy(target).sub(el);const len=w1.length();orient(qW,w1);qFo.copy(qUp).invert().multiply(qW);
+ up.quaternion.slerp(qUp,k);fore.quaternion.slerp(qFo,k);fore.scale.y=1+(max(.9,min(1.14,len/L2))-1)*k}
+const mix=(o,p,v,k)=>{o[p]+=(v-o[p])*k};
+
+// onde o pulso está na pose atual do jogo (ponto de partida e de volta do movimento)
+const wr=V(),wh=V();
+const wrist=(up,fore,hand,out)=>{out.copy(wh.copy(hand.position).multiply(fore.scale)).applyQuaternion(fore.quaternion).add(fore.position).applyQuaternion(up.quaternion).add(up.position);return out};
+// move a mão em linha pela frente do corpo, de onde ela está até o alvo (k de 0 a 1)
+function move(up,fore,hand,goal,pol,k){wrist(up,fore,hand,wr);wr.lerp(goal,k);wr.z+=sin(PI*k)*.09;reach(up,fore,hand,wr,pol,min(1,k*3.5))}
+function pose(u,t,base){
+ const w=sm(0,.32,t)*(1-sm(3.6,DUR,t)),   // entrada e saída suaves
+  mo=sm(.22,.56,t),                        // mão vai à boca
+  back=sm(.45,.82,t)*(1-sm(2.92,3.22,t)),  // cabeça para trás
+  li=sm(.5,.75,t)*(1-sm(2.9,3.15,t)),      // gargalhada
+  pt=sm(2.96,3.28,t),                      // apontar
+  p=pulse(t),pc=min(p,1);
+ const b=u.body,h=u.head;
+ // tronco: inclina, balança de um lado para o outro e "pula" a cada HA
+ const ry=li*sin(t*3.1)*.2+.3*pt;
+ mix(b.rotation,'x',-.17*back+.13*pc*li+.07*pt,w);mix(b.rotation,'y',ry,w);mix(b.rotation,'z',li*sin(t*5.4)*.12,w);
+ mix(b.position,'y',.9+.014*pc*li,w);
+ mix(h.rotation,'x',-.46*back+.14*pc*back-pt*(.04+.1*pc),w);mix(h.rotation,'y',-ry*.75,w);
+ mix(h.rotation,'z',li*sin(t*5.4+1.1)*.09+.07*mo*(1-pt),w);
+ // pernas abertas com os joelhos amortecendo (os pés continuam no chão)
+ const kn=.18+.17*pc*li,tx=-kn*.52,tz=.14;
+ for(const s of[1,-1]){const th=s>0?u.lL:u.lR,sh=s>0?u.sL:u.sR,ft=s>0?u.xL:u.xR;
+  mix(th.rotation,'x',tx,w);mix(th.rotation,'z',s*tz,w);mix(sh.rotation,'x',kn,w);mix(ft.rotation,'x',-(tx+kn),w);mix(ft.rotation,'z',-s*tz,w)}
+ mix(u.rt.position,'y',-(.82-(.43*cos(tx)+.39*cos(tx+kn))*cos(tz)),w);
+ // ombros sobem e descem
+ for(const s of[1,-1]){const a=s>0?u.aL:u.aR,b0=s>0?base.L:base.R;
+  a.position.set(b0.x-s*.008*pc*li*w,b0.y+w*li*(.042*p+s*.018*sin(t*11)),b0.z)}
+ // mão esquerda na barriga
+ tg.set(.105,.135+.014*pc*li,.222);move(u.aL,u.fL,u.hL,tg,pole.set(1,-.2,-.3),w);u.hL.rotation.set(0,1.45*w,0);
+ // mão direita: perto da boca (acompanha a cabeça) e depois aponta para frente
+ mouthP.set(-.07,.062,.15).multiply(h.scale).applyQuaternion(h.quaternion).add(h.position);mouthP.x-=.035;mouthP.y-=.085;mouthP.z+=.04;
+ pointP.set(sin(-ry-.34)*.56,.0+.03*pc,cos(-ry-.34)*.56).add(u.aR.position);// à frente, levemente aberto para aparecer bem
+ tg.copy(mouthP).lerp(pointP,pt);pole.set(-1,-.9+.5*pt,.05);
+ const kr=w*mo;move(u.aR,u.fR,u.hR,tg,pole,kr);u.hR.rotation.set(0,-.5*kr*(1-pt),0);
+ // rosto e dedo
+ const P=u.ris;if(P){P.face.visible=t>.3&&t<3.72;P.finger.visible=pt>.55&&t<3.75;if(P.mouth)P.mouth.scale.y=pt>.9?.8+.4*pc:.65+.6*pc}
+ return{w,li,pt,p}}
+
+// ---------- efeito visual "HA HA HA!" ----------
+const tex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'));const t=new T.CanvasTexture(c);t.minFilter=T.LinearFilter;t.generateMipmaps=false;return t};
+const word=s=>tex(256,160,x=>{x.font="italic 700 118px Teko,'Arial Black',Impact,sans-serif";x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';
+ x.strokeStyle='#14060a';x.lineWidth=26;x.strokeText(s,128,92);x.strokeText(s,128,84);x.fillStyle='#c4560a';x.fillText(s,128,92);
+ const g=x.createLinearGradient(0,34,0,132);g.addColorStop(0,'#fff36a');g.addColorStop(.55,'#ffc414');g.addColorStop(1,'#ff8a00');x.fillStyle=g;x.fillText(s,128,84)});
+const burst=m=>tex(128,128,x=>{x.translate(64,64);x.scale(m,1);x.fillStyle='#ffd21f';x.strokeStyle='#8a3d00';x.lineWidth=4;
+ for(const a of[-.75,0,.75]){x.save();x.rotate(a);x.beginPath();x.moveTo(-8,-3);x.lineTo(46,-13);x.lineTo(50,9);x.lineTo(-8,4);x.closePath();x.fill();x.stroke();x.restore()}});
+let FX=null;
+function fxInit(){if(FX)return FX;
+ const spr=(map,rot)=>{const m=new T.Sprite(new T.SpriteMaterial({map,transparent:true,depthTest:false,depthWrite:false,fog:false,rotation:rot}));m.renderOrder=999;m.visible=false;m.frustumCulled=false;m.material.toneMapped=false;return m};
+ const g=new T.Group(),ha=word('HA'),haa=word('HA!');
+ const words=[spr(ha,.22),spr(ha,-.12),spr(haa,-.24)],rays=[spr(burst(-1),0),spr(burst(1),0)];words.concat(rays).forEach(m=>g.add(m));
+ return FX={g,words,rays}}
+// [qual palavra, aparece, some]
+const SHOW=[[0,.62,1.58],[1,.80,1.58],[2,.98,1.62],[0,1.66,2.9],[1,1.82,2.92],[2,1.98,2.98],[2,3.30,3.82]];
+const OFF=[[-.66,-.02],[.68,-.14],[.40,.50]],hp=V(),rv=V();
+function effects(g,t,k){const F=fxInit();if(F.g.parent!==g.parent&&g.parent)g.parent.add(F.g);F.g.visible=true;
+ g.updateMatrixWorld(true);g.userData.head.getWorldPosition(hp);hp.y+=.22;rv.setFromMatrixColumn(cam.matrixWorld,0).normalize();
+ F.words.forEach(m=>m.visible=false);
+ for(const[i,a,z]of SHOW){if(t<a||t>z)continue;const m=F.words[i],e=t-a,pop=sm(0,.1,e)*(1+.38*sin(PI*min(1,e/.24))),[dx,dy]=OFF[i];
+  m.visible=true;m.position.copy(hp).addScaledVector(rv,dx);m.position.y+=dy+.1*(e/(z-a));const s=(i==2?.62:.54)*pop*(1+.07*min(k.p,1));m.scale.set(s,s*.625,1);m.material.opacity=1-sm(z-.2,z,t)}
+ F.rays.forEach((m,j)=>{const s=j?1:-1,op=k.li*min(k.p,1);m.visible=op>.05;m.position.copy(hp).addScaledVector(rv,s*(.38+.05*op));m.position.y+=.04;m.scale.setScalar(.18+.12*op);m.material.opacity=min(1,op*1.3)})}
+
+// ---------- som: risada original sintetizada na hora (sem arquivos) ----------
+function synth(a,out,t0){
+ for(const[s,f,d,g]of HA){const at=t0+s,env=a.createGain(),end=at+d+.035;
+  env.gain.setValueAtTime(.0001,at);env.gain.linearRampToValueAtTime(g,at+.018);env.gain.setValueAtTime(g,at+d*.35);env.gain.exponentialRampToValueAtTime(.001,end);env.connect(out);
+  const o=a.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(f*1.09,at);o.frequency.exponentialRampToValueAtTime(f*.84,end);
+  for(const[ff,Q,k]of[[820,6,.75],[1260,9,.48],[2750,10,.22]]){const b=a.createBiquadFilter(),v=a.createGain();b.type='bandpass';b.frequency.value=ff;b.Q.value=Q;v.gain.value=k;o.connect(b);b.connect(v);v.connect(env)}// vogal "A"
+  const lo=a.createOscillator(),lg=a.createGain();lo.type='triangle';lo.frequency.setValueAtTime(f*1.09,at);lo.frequency.exponentialRampToValueAtTime(f*.84,end);lg.gain.value=.12;lo.connect(lg);lg.connect(env);
+  o.start(at);o.stop(end+.02);lo.start(at);lo.stop(end+.02);
+  SFX.ns(a,max(0,at-.028),1600,.9,.065,.2*g,'bandpass',out)}}// sopro do "H"
+function sound(){try{if(!S.vol)return null;const a=ac();if(!a)return null;const out=a.createGain();out.gain.value=1.4*S.vol;out.connect(a.destination);synth(a,out,a.currentTime+.02);return out}catch(e){console.error('RISADINHA som',e);return null}}
+function mute(out){if(!out)return;try{out.gain.setTargetAtTime(0,out.context.currentTime,.025);setTimeout(()=>out.disconnect(),250)}catch(e){}}
+
+// ---------- tocar / parar ----------
+let cur=null;
+const say=m=>{try{if(mode=='game')ICE.toast(m,'#ffd21f')}catch(e){}};
+function stop(){const c=cur;if(!c)return;cur=null;clearTimeout(c.tm);mute(c.snd);const u=c.g.userData;
+ u.aL.position.copy(c.base.L);u.aR.position.copy(c.base.R);if(u.ris)u.ris.face.visible=u.ris.finger.visible=false;
+ if(FX)FX.g.visible=false;if(u.emote==ID)u.emote=0}
+function play(){if(!me||!me.userData.lL||window.BYon)return false;
+ if(mode=='game'){if(G.dead||(G.ph&&G.ph!='ground')){say('Não dá para usar o emote agora');return false}
+  const moving=inp.jx||inp.jy||['w','a','s','d','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].some(k=>keys[k]);if(moving){say('Pare para usar o emote');return false}
+  P.cr=P.pr=P.run=false;for(const id of['#bc','#bp','#br']){const e=q(id);e&&e.classList.remove('on')}G.fire=0}
+ stop();const g=me,u=g.userData;if(u.vict)return false;parts(u);u.pn=null;u.emote=ID;
+ cur={g,mode,t0:performance.now(),base:{L:u.aL.position.clone(),R:u.aR.position.clone()},snd:sound()};
+ cur.tm=setTimeout(stop,DUR*1000+400);return true}
+// andar, pular, atirar, mirar, recarregar, agachar, morrer ou trocar de tela interrompe o emote
+function broken(c,u,t,sp,air){if(u.emote!=ID||c.mode!=mode||c.g!==me||window.BYon||air||sp>.15||u.pdead)return true;
+ return mode=='game'&&!!(G.dead||G.fire||inp.jump||u.rl||u.sh>t||u.cr||u.pr||cam.fov<50)}
+
+const _anim=anim;
+anim=function(g,t,sp,air){
+ if(g===me&&ui.card&&ui.mode!=mode)ui.close();
+ const c=cur;if(!c||g!==c.g)return c&&g===me?(stop(),_anim.apply(this,arguments)):_anim.apply(this,arguments);
+ const u=g.userData,el=(performance.now()-c.t0)/1000;
+ if(el>=DUR||broken(c,u,t,sp,air)){stop();return _anim.apply(this,arguments)}
+ u.armed=0;// guarda a arma enquanto ri
+ const fist=u.punho;u.punho=0;// pausa a pose de combate do Punho do Rei durante o emote
+ let r;try{r=_anim.apply(this,arguments)}finally{u.punho=fist}
+ if(fist){for(const m of[u.pL,u.pR,u.qL,u.qR])if(m)m.visible=true;for(const m of[u.nL,u.nR,u.cL,u.cR])if(m)m.visible=false;
+  for(const a of[u.arH,u.arA])if(a)a.forEach(p=>p[0].l.visible=p[1].l.visible=false)}
+ effects(g,el,pose(u,el,c.base));return r};
+
+// ---------- botões: equipar e executar ----------
+const ui={card:null,mode:'',
+ has:()=>S.emo=='risadinha',
+ close(){if(ui.card){ui.card.remove();ui.card=null}},
+ open(){ui.close();const d=document.createElement('div');d.id='risc';ui.mode=mode;
+  d.innerHTML=`<div class="rsb" role="dialog" aria-label="Emote Risadinha"><button class="rsx" aria-label="Fechar">✕</button>
+<div class="rsh"><svg viewBox="0 0 40 48" aria-hidden="true"><path fill="#fff" d="M15 3h14v14H15zM13 19h18v15H13zM4 8h6v10h3v7H7v-4H4zM31 20h5v13h-5zM13 35h7v11h-7zM24 35h7v11h-7z"/></svg><div><small>EMOTE</small><b>RISADINHA</b></div></div>
+<p>É só uma risadinha... rsrs!</p>
+<div class="rsr"><svg viewBox="0 0 32 24" aria-hidden="true"><path fill="#c06bff" d="M2 6l7 6 7-11 7 11 7-6-3 16H5z"/></svg><span>Raridade:<b>Épico</b></span></div>
+<button class="rseq"></button><button class="rsgo">▶ EXECUTAR</button></div>`;
+  const eq=d.querySelector('.rseq'),paint=()=>{eq.textContent=ui.has()?'✔ EQUIPADO':'EQUIPAR';eq.classList.toggle('on',ui.has());eq.title=ui.has()?'Toque para desequipar':''};paint();
+  eq.onclick=()=>{S.emo=ui.has()?'':'risadinha';save();paint();beep(ui.has()?900:350,.08)};
+  d.querySelector('.rsgo').onclick=()=>{ui.close();play()};
+  d.querySelector('.rsx').onclick=()=>{ui.close();beep(330,.05)};
+  d.onclick=e=>{if(e.target===d)ui.close()};
+  d.addEventListener('pointerdown',e=>e.stopPropagation());
+  document.body.appendChild(d);ui.card=d},
+ // toque na casa do menu (ou tecla T): equipado executa; senão mostra o cartão para equipar
+ tap(){if(cur){stop();return}if(ui.has())play();else ui.open()}};
+
+const st=document.createElement('style');st.textContent=`#risc{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:flex-end;padding:0 max(3vw,env(safe-area-inset-right)) 0 0;background:rgba(5,4,20,.35);font-family:Teko,sans-serif}
+.rsb{position:relative;width:min(340px,78vw);max-height:96vh;overflow:auto;box-sizing:border-box;padding:min(16px,2.6vh);display:flex;flex-direction:column;gap:min(12px,2vh);background:linear-gradient(160deg,#2a1260,#0d0828);border:3px solid #9a3dff;box-shadow:0 0 28px rgba(154,61,255,.65),inset 0 0 30px rgba(0,0,0,.55);color:#fff;text-align:center}
+.rsx{position:absolute;right:6px;top:6px;width:34px;height:34px;background:rgba(0,0,0,.35);border:2px solid #9a3dff;color:#fff;font-size:16px;cursor:pointer;z-index:1}
+.rsh{display:flex;align-items:center;gap:12px;text-align:left;padding-right:34px}.rsh svg{width:min(52px,10vh);height:auto;padding:5px;background:linear-gradient(#7a22e8,#42108f);border:2px solid #c06bff;flex:none}
+.rsh small{display:block;font-size:min(24px,4.4vh);line-height:.9;color:#d9b8ff;letter-spacing:.08em}.rsh b{display:block;font-size:min(46px,8.6vh);line-height:.95;font-style:italic;text-shadow:0 3px 0 #4a148c}
+.rsb p{margin:0;font-size:min(23px,4.4vh);line-height:1;background:#170b3d;padding:6px;border-bottom:3px solid #7a22e8}
+.rsr{display:flex;align-items:center;justify-content:center;gap:10px;font-size:min(22px,4.2vh);line-height:.95;text-align:left}.rsr svg{width:min(34px,7vh)}.rsr b{display:block;color:#d36bff;font-size:1.25em}
+.rseq,.rsgo{min-height:44px;height:min(54px,11vh);flex:none;font:700 min(32px,6.4vh) Teko,sans-serif;font-style:italic;letter-spacing:.05em;cursor:pointer;touch-action:manipulation}
+.rseq{background:linear-gradient(#ffd93b,#ff9e00);border:3px solid #fff0a8;color:#1d1000}.rseq.on{background:linear-gradient(#37d97c,#128a4a);border-color:#bfffd9;color:#fff}
+.rsgo{background:linear-gradient(#8f3cff,#5612b8);border:3px solid #d7b0ff;color:#fff}.rseq:active,.rsgo:active{transform:scale(.97)}`;document.head.appendChild(st);
+
+// botão de emote da partida (carinha): abre o menu de emotes; a reação rápida antiga fica no centro do menu
+const iem=q('#iem');if(iem&&window.EMW){EMW.react=iem.onclick;iem.onclick=e=>{e&&e.stopPropagation();beep(700,.04);EMW.open()}}
+addEventListener('keydown',e=>{if(e.repeat||/^(INPUT|TEXTAREA|SELECT)$/.test((e.target||{}).tagName))return;
+ if(e.code=='Escape'){ui.close();window.EMW&&EMW.close();return}
+ if(e.code=='KeyT'){const scr=mode=='game'?q('#hud'):q('#lobby');if(scr&&!scr.hidden&&!e.ctrlKey&&!e.metaKey&&!e.altKey){window.EMW&&EMW.close();if(ui.card)ui.close();else ui.tap()}}});
+
+window.RISADA={ID,DUR,HA,play,stop,pose,parts,synth,effects,open:ui.open,tap:ui.tap,active:()=>!!cur,equipped:ui.has};
+})();
 </script>
 </body></html>
