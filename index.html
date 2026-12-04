@@ -2298,7 +2298,7 @@ const zone=new T.Mesh(new T.CylinderGeometry(1,1,40,48,1,true),new T.MeshBasicMa
 const los=(a,b,c,d)=>{for(let i=1;i<14;i++){const x=a+(c-a)*i/14,z=b+(d-b)*i/14;if(solids.some(s=>Math.abs(x-s.x)<s.hw&&Math.abs(z-s.z)<s.hd)||(window.ISL&&ISL.on&&ISL.hit(x,z)))return false}return true};
 const rpos=()=>{const a=Math.random()*6.28,r=18+Math.random()*42;return[Math.cos(a)*r,Math.sin(a)*r]};
 const wp=e=>{const m=G.m;if(m=='br'){if(window.ISL&&ISL.on){const q=ISL.rp(Math.max(10,G.z-6));e.wx=q[0];e.wz=q[1]}else{const r=Math.max(4,G.z-6)*Math.random(),a=Math.random()*6.28;e.wx=Math.cos(a)*r;e.wz=Math.sin(a)*r}}else if(m=='cs'){e.wx=rr(40);e.wz=(e.team?1:-1)*(10+Math.random()*40)}else{e.wx=PL.x+rr(15);e.wz=PL.z+rr(15)}};
-function spawn(team,ci,x,z){const g=buildChar(CH[ci%6]);g.userData.armed=1;g.traverse(o=>{if(o.isMesh)o.castShadow=G.m!='br'});const e={g,team,hp:100,a:1,k:0,x,z,y:0,py:0,cd:1+Math.random(),wx:x,wz:z,fy:0,t:Math.random()*9};e.wk=SFX.kinds[Math.random()*4|0];g.userData.e=e;WLD.kit(e);g.position.set(x,0,z);sc.add(g);G.e.push(e)}
+function spawn(team,ci,x,z,lk){let g=null;if(lk&&window.VXLOOK){try{g=VXLOOK.build(lk)}catch(err){console.warn('skin do jogador',err)}}if(!g)g=buildChar(CH[ci%6]);g.userData.armed=1;g.traverse(o=>{if(o.isMesh)o.castShadow=G.m!='br'});const e={g,team,hp:100,a:1,k:0,x,z,y:0,py:0,cd:1+Math.random(),wx:x,wz:z,fy:0,t:Math.random()*9};e.wk=SFX.kinds[Math.random()*4|0];g.userData.e=e;WLD.kit(e);g.position.set(x,0,z);sc.add(g);G.e.push(e)}
 function hurt(t,d,by,hd){if(t.rm&&by===PL)VXMP.hit(t,d);if(!t.a||!G.on||t.air||(window.GLX&&GLX.frozen()))return;if(by&&by!==PL&&hd===undefined){hd=Math.random()<.18;if(hd)d*=1.5}if(t.isP&&window.ISL&&ISL.on)d*=ISL.dm();const hp0=t.hp;t.hp-=d;try{window.GLX&&GLX.hit(t,Math.min(d,hp0),by,hd)}catch(_e){}if(t.isP){G.fl=.2;if(d>=5)SFX.hit()}if(t.hp>0)return;t.hp=0;t.a=0;if(by)by.k++;if(by===PL)try{WLD.SK.kill(t)}catch(_e){}try{window.GLX&&GLX.kill(t,by,hd)}catch(_e){}if(t.isP)G.dead=1;else{ICE.drop(t.x,t.z);WLD.dropBot(t)}if(G.m=='dm')t.rs=t.isP?2.5:3;if(G.m=='gl'&&G.on)GLD.next();G.chk()}
 function resp(o){const[x,z]=rpos();o.hp=100;o.a=1;if(o.isP){P.x=x;P.z=z;G.dead=0;me.visible=true}else{o.x=x;o.z=z;o.g.visible=true}}
 function shoot(){const w=WLD.w();if(!w)return;SFX.shot(w.snd);try{WLD.SK.fire()}catch(_e){}me.userData.sh=t+.18;const sx=window.__scoped?0:.04,sp=w.sp*(window.__scoped?.3:1)*(window.VXG?VXG.spread():1),FX=window.VXFX;
@@ -3473,7 +3473,7 @@ const VXMP=window.VXMP=(()=>{
  toast=t=>{const e=$('#sqm');if(e){e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),2800)}};
  let R=null,pend=null,goSub=null,goFor='',pub=0,fb=0,hb=0;const acc={};
  const live=()=>R?Object.values(R.peers).filter(p=>now()-p.rt<20000):[];
- const mine=()=>({n:String(S.name||'Jogador').slice(0,16),ch:S.ch|0,sq:R.sq||'',x:P.x,y:P.y,z:P.z,r:me.rotation.y,hp:PL.hp,a:PL.a?1:0,air:PL.air?1:0,u:now()});
+ const mine=()=>({n:String(S.name||'Jogador').slice(0,16),lk:R.lk||(R.lk=(()=>{try{return window.VXLOOK?VXLOOK.pub():null}catch(e){return null}})()),ch:S.ch|0,sq:R.sq||'',x:P.x,y:P.y,z:P.z,r:me.rotation.y,hp:PL.hp,a:PL.a?1:0,air:PL.air?1:0,u:now()});
  function leave(){clearInterval(pub);clearInterval(hb);if(!R)return;const r=R;R=null;try{r.un&&r.un();r.hs&&r.hs();r.ue&&r.ue()}catch(e){}r.ref.collection('p').doc(sid()).delete().catch(()=>{})}
  // membros do squad ouvem o líder: quando ele aperta INICIAR, todos entram na mesma sala
  function watch(){const c=tc();if(c===goFor)return;if(goSub){goSub();goSub=null}goFor=c;if(!c||!db())return;
@@ -3499,10 +3499,16 @@ const VXMP=window.VXMP=(()=>{
    PM.at(()=>{clearInterval(PM.iv);$('#mk').hidden=true;PM.wait()},Math.max(0,R.t0-now()))
   })().catch(e=>{console.warn('VXMP',e);leave();toast('Sem sala online (regras do Firestore?). Jogando offline.');fb=1;PM.start()});
   return 1}
+ // plaquinha de nome acima do jogador real, com o selo de verificado (visto por todos)
+ function tagOf(e){try{const T=THREE,nm=String(e.nick||'Jogador'),ok=!!(window.VX&&VX.ver(e.vid)),cv=document.createElement('canvas');cv.width=512;cv.height=96;const c=cv.getContext('2d');
+  c.font='bold 46px system-ui,sans-serif';const w=c.measureText(nm).width,bw=ok?62:0,tot=w+bw,x0=(512-tot)/2;
+  c.fillStyle='rgba(8,6,20,.62)';c.fillRect(x0-16,14,tot+32,68);c.fillStyle='#fff';c.textBaseline='middle';c.fillText(nm,x0,49);
+  if(ok){const cx=x0+w+34;c.beginPath();c.arc(cx,49,22,0,7);c.fillStyle='#ffc233';c.fill();c.strokeStyle='#4a2a00';c.lineWidth=6;c.lineCap=c.lineJoin='round';c.beginPath();c.moveTo(cx-10,45);c.lineTo(cx,57);c.lineTo(cx+12,38);c.stroke()}
+  const sp=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(cv),transparent:true,depthWrite:false,fog:false}));sp.scale.set(1.5,.28,1);sp.position.y=2.25;e.g.add(sp);e.tag=sp}catch(x){console.warn('nome',x)}}
  // chamado em G.begin: jogadores reais substituem bots
  function fill(){if(!R)return;
   live().forEach((p,k)=>{const b=G.e[k];if(!b)return;sc.remove(b.g);G.e.splice(k,1);
-   spawn(R.sq&&p.sq==R.sq?PL.team:200+k,p.ch|0,p.x||0,p.z||0);const e=G.e[G.e.length-1];e.rm=p.id;e.nick=p.n;e.air=1});
+   spawn(R.sq&&p.sq==R.sq?PL.team:200+k,p.ch|0,p.x||0,p.z||0,p.lk);const e=G.e[G.e.length-1];e.rm=p.id;e.vid=p.id;e.nick=p.n;e.air=1;tagOf(e)});
   clearInterval(pub);pub=setInterval(send,250);
   R.hs=R.ref.collection('h').where('to','==',sid()).onSnapshot(sn=>sn.docChanges().forEach(c=>{if(c.type!='added')return;const h=c.doc.data();
    if(now()-h.u>5000||!G.on)return;try{hurt(PL,h.d,G.e.find(x=>x.rm==h.from)||null)}catch(e){}}),e=>console.warn('VXMP',e))}
@@ -3521,7 +3527,7 @@ const VXMP=window.VXMP=(()=>{
  function glFill(){window.GLSIDE=1;if(!R||!R.gl)return 0;const p=R.peers[R.opp];
   if(!p||now()-p.rt>30000){leave();return 0}
   const b=G.e[0];if(!b){leave();return 0}
-  sc.remove(b.g);G.e.splice(0,1);spawn(1,p.ch|0,0,0);const e=G.e[G.e.length-1];e.rm=R.opp;e.nick=p.n;e.air=0;
+  sc.remove(b.g);G.e.splice(0,1);spawn(1,p.ch|0,0,0,p.lk);const e=G.e[G.e.length-1];e.rm=R.opp;e.vid=R.opp;e.nick=p.n;e.air=0;tagOf(e);
   window.GLSIDE=R.side;p.rt=now();clearInterval(hb);clearInterval(pub);pub=setInterval(send,250);
   R.hs=R.ref.collection('h').where('to','==',sid()).onSnapshot(sn=>sn.docChanges().forEach(c=>{if(c.type!='added')return;const h=c.doc.data();
    if(!G.on)return;try{hurt(PL,h.d,G.e.find(x=>x.rm==h.from)||null)}catch(e){}}),e=>console.warn('VXMP',e));
@@ -5858,29 +5864,43 @@ SLOTS.shoes.max=(A,C)=>{for(const s of S2){const k=SD(s),b=(bone,c,x,y,z,w,h,d)=
 // ---------- skin ----------
 const LOOK={hair:'max',mask:'max',top:'max',vest:'nenhum',gloves:'max',pants:'max',shoes:'max',helmet:'nenhum',backpack:'nenhuma',cape:'nenhuma'};
 VIOXAR.addSkin('max',{look:LOOK,colors:{skin:M.SK,lip:0x9c5548,hair:M.H1,hair2:M.H2,fade:M.H0}});
-// ---------- estado (liberada para todos no Cofre) ----------
-const MAX_ID='439018230';/* só este jogador pode ter e usar a skin MAX */
-const owned=()=>String(S.id)===MAX_ID||!!(S.xm&&S.xm.own&&S.xm.own.sk_max),on=()=>!!S.max&&!S.set&&owned();
+// ---------- estado: PEÇAS SEPARADAS (cada peça equipa sozinha; sem conjunto) ----------
+const MAX_ID='439018230';/* só este jogador pode ter e usar as peças da MAX */
+const KEYS=['hair','mask','top','pants','shoes'],NAME={hair:'Cabelo MAX',mask:'Rosto MAX',top:'Moletom MAX',pants:'Calça MAX',shoes:'Tênis MAX'};
+const TABS={0:['hair'],1:['mask'],2:['top'],3:['pants'],4:['shoes']};/* aba do Cofre: 🧢 cabelo, 🕶️ rosto, 👕 moletom, 👖 calça, 👟 tênis */
+const owned=()=>String(S.id)===MAX_ID||!!(S.xm&&S.xm.own&&S.xm.own.sk_max);
+const st=()=>S.max&&typeof S.max=='object'?S.max:(S.max={});
+const sel=()=>{const s=st(),o={},ok=!S.set&&owned();KEYS.forEach(k=>o[k]=ok&&!!s[k]);return o};
+const on=()=>{const o=sel();return KEYS.some(k=>o[k])};
+const key=()=>{const o=sel();return KEYS.some(k=>o[k])?KEYS.map(k=>o[k]?1:0).join(''):''};
+const fromKey=x=>{if(!x||typeof x!='string')return 0;const o={};KEYS.forEach((k,i)=>o[k]=x[i]=='1'?1:0);return o};
+const lookOf=o=>{const l={};if(o.hair)l.hair='max';if(o.mask)l.mask='max';if(o.top){l.top='max';l.gloves='max';l.vest='nenhum'}if(o.pants)l.pants='max';if(o.shoes)l.shoes='max';return l};
+const reg=o=>{const id='max_'+KEYS.map(k=>o[k]?1:0).join('');const c={};if(o.mask||o.top)c.skin=M.SK;if(o.hair){c.hair=M.H1;c.hair2=M.H2;c.fade=M.H0}
+ VIOXAR.addSkin(id,{look:lookOf(o),colors:c});return id};
 function attach(g){const u=g.userData,base=u.fx,SZ=VIOXAR.SIZE;let eq=-1,lt=0;
  u.maxEq=()=>{eq=0;try{beep(300,.06);setTimeout(()=>beep(600,.07),70);setTimeout(()=>beep(900,.09),150);setTimeout(()=>beep(1300,.12),230)}catch(e){}};
  u.fx=(t,sp,air)=>{if(base)base(t,sp,air);const dt=Math.min(.1,Math.abs(t-lt));lt=t;
   if(eq>=0){eq+=dt;const k=Math.min(1,eq/1.1);u.size.rotation.y=(1-Math.pow(1-k,3))*TAU;u.size.scale.setScalar(SZ*(1+.07*Math.sin(Math.min(1,eq/.45)*PI)));if(eq>=1.2){eq=-1;u.size.rotation.y=0;u.size.scale.setScalar(SZ)}}}}
-function apply(g){if(!on())return;const u=g&&g.userData;if(!u||!u.skin)return;if(u.skin('max'))attach(g)}
-let TH='';
-function thumb(){if(TH)return TH;let url='';
- try{vxThumb(VIOX);const g=VIOXAR.build({THREE:T,skin:'max',lod:0,info:()=>({lobby:0})}),y1=2.45,y0=0,h=y1-y0,w=h*.8,c=new T.OrthographicCamera(-w/2,w/2,y1,y0,.1,20);
-  c.position.z=6;anim(g,1,0,false);g.rotation.y=.3;VXR.s.add(g);VXR.r.render(VXR.s,c);url=VXR.r.domElement.toDataURL('image/png');VXR.s.remove(g)}
+// só troca as peças escolhidas; o resto do personagem fica como está
+function apply(g){if(!on())return;const u=g&&g.userData;if(!u||!u.skin)return;if(u.skin(reg(sel())))attach(g)}
+// ---------- Cofre: miniatura 3D de cada peça ----------
+const TH={},RNG={hair:[2.3,1.5,.15],mask:[2.14,1.52,.15],top:[2.12,1.05,.3],pants:[1.25,.05,.3],shoes:[.58,0,.3]};
+function thumb(k){if(TH[k]!=null)return TH[k];let url='';
+ try{vxThumb(VIOX);const o={};o[k]=1;
+  const g=VIOXAR.build({THREE:T,skin:reg(o),lod:0,info:()=>({lobby:0})}),[y1,y0,ry]=RNG[k],h=y1-y0,w=h*.8,c=new T.OrthographicCamera(-w/2,w/2,y1,y0,.1,20);
+  c.position.z=6;anim(g,1,0,false);g.rotation.y=ry;VXR.s.add(g);VXR.r.render(VXR.s,c);url=VXR.r.domElement.toDataURL('image/png');VXR.s.remove(g)}
  catch(e){console.warn('MAX miniatura',e)}
- return TH=url}
-function toggle(){const was=on();let eqp=false;
- if(was)S.max=0;else{S.max=1;S.set='';S.oni=0;S.rap=0;S.tit=0;S.lcdp={};eqp=true}
+ return TH[k]=url}
+function toggle(k){const s=st(),was=sel()[k];let eqp=false;
+ s[k]=was?0:1;
+ if(!was){S.set='';S.oni=0;S.rap=0;S.tit=0;S.lcdp={};if(k=='pants')S.pants='';eqp=true}
  save();setChar();
  try{if(eqp&&me.userData.maxEq)me.userData.maxEq();else beep(400,.08)}catch(e){}}
-function fill(g,tab,refill){if(tab!=5||!owned())return;
- g.insertAdjacentHTML('afterbegin',`<div class='it max${on()?' on':''}' data-max=1><img class=pv alt='' src='${thumb()}'><b class=sn>MAX</b><em class=rar>LENDÁRIO</em></div>`);
- const emp=[...g.querySelectorAll('i.it')];if(emp.length)emp.pop().remove();
- g.querySelectorAll('[data-max]').forEach(x=>x.onclick=()=>{toggle();refill()})}
-window.MAX={apply,fill,toggle,thumb,on,owned};
+function fill(g,tab,refill){const ks=TABS[tab];if(!ks||!owned())return;const o=sel();
+ g.insertAdjacentHTML('afterbegin',ks.map(k=>`<div class='it max${o[k]?' on':''}' data-max=${k}><img class=pv alt='' src='${thumb(k)}'><b class=sn>${NAME[k]}</b><em class=rar>LENDÁRIO</em></div>`).join(''));
+ const emp=[...g.querySelectorAll('i.it')];for(let i=0;i<ks.length&&emp.length;i++)emp.pop().remove();
+ g.querySelectorAll('[data-max]').forEach(x=>x.onclick=()=>{toggle(x.dataset.max);refill()})}
+window.MAX={apply,fill,toggle,thumb,on,owned,key,fromKey,KEYS};
 if(on())setChar();
 }catch(e){console.error('MAX',e)}})();
 </script>
@@ -7704,14 +7724,14 @@ function pub(){
  const on=m=>{try{return window[m]&&window[m].on&&window[m].on()?1:0}catch(e){return 0}};
  const l=st?'':KEYS.map(k=>S.lcdp&&S.lcdp[k]?1:0).join('');
  let bd=[];try{const P=window.VXPASS;bd=(P&&P.badges?P.badges():[]).map(b=>[b.id,b.lv|0,b.e?1:0])}catch(e){}
- return{s:st,o:on('ONI'),r:on('RAP'),t:on('TIT'),x:on('MAX'),l:l==='00000'?'':l,p:S.punho=='rei'?'rei':'',bd}}
+ return{s:st,o:on('ONI'),r:on('RAP'),t:on('TIT'),x:(()=>{try{return window.MAX&&MAX.key?MAX.key():''}catch(e){return''}})(),l:l==='00000'?'':l,p:S.punho=='rei'?'rei':'',bd}}
 
 /* ---------- monta o personagem de outro jogador (troca S só por um instante) ---------- */
 function build(lk){
  const K=['set','oni','rap','tit','max','lcdp','punho','pants','inv','xm'],B={};K.forEach(k=>B[k]=S[k]);
  try{
   lk=lk||{};
-  S.set=lk.s||'';S.oni=lk.o?1:0;S.rap=lk.r?1:0;S.tit=lk.t?1:0;S.max=lk.x?1:0;S.punho=lk.p||'';
+  S.set=lk.s||'';S.oni=lk.o?1:0;S.rap=lk.r?1:0;S.tit=lk.t?1:0;S.max=window.MAX&&MAX.fromKey?MAX.fromKey(lk.x):0;S.punho=lk.p||'';
   S.lcdp={};if(lk.l)KEYS.forEach((k,i)=>S.lcdp[k]=lk.l[i]=='1'?1:0);
   S.inv=S.set=='rei'?['Rei Dourado']:S.set=='sombra'?['Sombra Real']:[];
   const xm=B.xm&&typeof B.xm=='object'?B.xm:{};S.xm=Object.assign({},xm,{own:Object.assign({},xm.own,{sk_oni:1,sk_drip:1,sk_titan:1,sk_max:1})});
