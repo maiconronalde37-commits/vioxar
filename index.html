@@ -222,7 +222,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0}
 /* esconde nome/moedas/diamantes nos cabeçalhos dos menus */
 .cmt .prof,.cmt .cur{display:none!important}
 .pfn{position:absolute;left:10px;top:calc(56px + env(safe-area-inset-top));bottom:10px;width:clamp(130px,21vw,190px);display:flex;flex-direction:column;gap:4px;overflow:auto;touch-action:pan-y}
-.pfn button{flex:none;text-align:left;background:linear-gradient(90deg,rgba(8,5,18,.92),rgba(20,12,40,.7));border-bottom:1px solid rgba(255,255,255,.12);padding:clamp(8px,2.4vh,14px) 12px;font:600 clamp(15px,3.6vh,20px) var(--f);text-transform:uppercase;letter-spacing:.5px}
+.pfn button{flex:none;text-align:left;background:linear-gradient(90deg,rgba(8,5,18,.92),rgba(20,12,40,.7));border-bottom:1px solid rgba(255,255,255,.12);padding:clamp(6px,1.8vh,14px) 12px;font:600 clamp(15px,3.6vh,20px) var(--f);text-transform:uppercase;letter-spacing:.5px}
 .pfn button.on{background:var(--sun);color:#1a1000}
 .pfn .sb{font-size:clamp(12px,2.8vh,15px);padding:6px 12px;background:rgba(8,5,18,.95);border-left:3px solid var(--sun)}.pfn .sb.on{background:#3a2a05;color:var(--sun)}
 .pfp2{position:absolute;left:calc(clamp(130px,21vw,190px) + 20px);right:12px;top:calc(56px + env(safe-area-inset-top));bottom:12px;overflow:auto;touch-action:pan-y}
@@ -3909,7 +3909,7 @@ z.addEventListener('pointerup',e=>{if(!d0||mode!='lobby')return;const m=Math.hyp
 // ---------- perfil do jogador (toque no nome) ----------
 Object.assign(MENU,{perfil(O){
  O=O&&O.__pf?O:null;/* O = jogador de outra conta (veja VXPF); sem O = meu perfil */
- const c=$('#pf'),L=$('#lobby'),lh0=L.hidden,me0=me.visible,gm0=mode;let tab='gal',sub=0,N_,ID_,GS_,GMD_;
+ const c=$('#pf'),L=$('#lobby'),rp_=!c.hidden&&c._st,lh0=rp_?c._st.lh0:L.hidden,me0=rp_?c._st.me0:me.visible,gm0=mode;c._st={lh0,me0};let tab='gal',sub=0,N_,ID_,GS_,GMD_;
  const sync=()=>{N_=O?O.name:S.name;ID_=O?O.id:S.id;GS_=O?O.gs|0:S.gs|0;GMD_=O?O.gmd|0:S.gmd|0};sync();
  const NAV=[['gal','Galeria'],['vis','Visão geral',['Battle Royale','Contra Squad','Tempo limitado']],['fun','Função',['Gladiadores']],['his','Histórico'],['arm','Armas'],['alb','Álbum',['Destaque','Meus vídeos','Minhas fotos']],['cre','Credibilidade da conta'],['des','Lista de desejos']];
  const em=t=>`<p class=pfe>${t}</p>`;
@@ -3950,7 +3950,7 @@ Object.assign(MENU,{perfil(O){
   $('#pfx').onclick=()=>{c.hidden=true;c._pfu=null;if(O){window.PFO&&PFO.hide(1);me.visible=me0}L.hidden=O?lh0:false;if(gm0=='lobby'){cam.position.set(0,1.45,LOBBY_Z);cam.lookAt(0,1.24,0)}beep(330,.05)}};
  c._pfu=r=>{if(!O||c.hidden||r.id!=O.id)return;O=r;sync();draw()};
  c.style.zIndex=gm0=='game'?'9000':'';
- if(O&&gm0=='lobby')me.visible=false;draw();L.hidden=true;c.hidden=false;if(gm0=='lobby'){cam.position.set(LOBBY_Z*.364,1.45,LOBBY_Z);cam.lookAt(LOBBY_Z*.364,1.24,0)}beep(660,.05)}});
+ if(O&&gm0=='lobby')me.visible=false;draw();L.hidden=true;c.hidden=false;if(gm0=='lobby'){{const a_=cam.aspect||innerWidth/innerHeight,px_=Math.min(1.7,.44*Math.tan((cam.fov||60)*Math.PI/360)*LOBBY_Z*a_);cam.position.set(px_,1.45,LOBBY_Z);cam.lookAt(px_,1.24,0)}}beep(660,.05)}});
 $('#lobby .prof').onclick=()=>MENU.perfil();
 
 // ---------- TELA DE NOVIDADES (popup de lançamento) ----------
@@ -7789,7 +7789,7 @@ function open(id,hint){closePop();id=+id;const V=window.VXAVB;if(!V)return;
 
 /* ---------- botão "VER PERFIL" ao tocar no nome ---------- */
 const css=document.createElement('style');css.textContent=`
-.pfo-box{position:absolute;left:1%;width:44%;top:0;bottom:0;pointer-events:none;z-index:0}
+.pfo-box{position:absolute;left:0;width:56vw;top:0;bottom:0;pointer-events:none;z-index:0}
 #vxpf-pop{position:fixed;z-index:2147483000;min-width:150px;max-width:240px;background:rgba(8,6,20,.96);border:2px solid var(--sun,#ffc233);box-shadow:0 6px 22px rgba(0,0,0,.6);padding:8px;display:flex;flex-direction:column;gap:6px;font-family:var(--f,Teko,Impact,sans-serif);touch-action:manipulation}
 #vxpf-pop b{color:#fff;font-size:18px;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #vxpf-pop small{color:#aab;font-size:12px;margin-top:-4px}
