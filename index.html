@@ -7476,6 +7476,13 @@ function layer(html){const d=document.createElement('div');d.className='rk-layer
 
 async function perfil(uid){
  let e=rows.find(x=>x.uid==uid)||(me()&&me().uid==uid?me():null);if(!e)return;
+ /* tocar num jogador abre o MESMO menu de perfil do jogo (o meu ou o do jogador), com as informações dele */
+ {const pid=e.pid|0;
+  if(pid&&root&&(pid==+S.id||(window.VXPF&&VXPF.open))){
+   try{root.style.display='none';
+    if(pid==+S.id)MENU.perfil();else VXPF.open(pid,e.nick);
+    const pf=document.getElementById('pf'),iv=setInterval(()=>{if(!root){clearInterval(iv);return}if(!pf||pf.hidden){root.style.display='';clearInterval(iv)}},250);
+    return}catch(x){console.error('perfil ranking',x);if(root)root.style.display=''}}}
  const d=layer('');let pos=null;
  const draw=()=>{const l=look(e),p=v=>v?'#'+v:'—';
   d.firstChild.innerHTML='<button class="rk-x" data-close>✕</button><div class="rk-bn" style="--bn:'+banner(e)+'"><span class="rk-av">'+l.av+'</span><div><b>'+esc(e.nick)+selo(e)+'</b><small>ID '+(e.pid|0)+'</small><small>'+esc(regiao(e))+'</small></div></div>'
@@ -7738,7 +7745,7 @@ function mount(O,c){ensure();const sig=O.id+'|'+JSON.stringify(O.lk||O.ch||'');
  if(!G)return;c.insertBefore(box,c.firstChild);sz='';mounted=true;fit();if(!raf)raf=requestAnimationFrame(loop)}
 function hide(full){mounted=false;if(raf){cancelAnimationFrame(raf);raf=0}if(box&&box.parentNode)box.remove();if(full)drop()}
 window.PFO={mount,hide,spin:d=>{ry+=d}};
-window.VXLOOK={pub,build};
+window.VXLOOK={pub,build};window.VXPF={open};
 
 /* ---------- registro do jogador para a tela de perfil ---------- */
 const norm=r=>{const c=window.VXDIR&&VXDIR.cache&&VXDIR.cache[r.id]||{},lk=c.lk||null;
