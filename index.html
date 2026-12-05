@@ -3384,7 +3384,7 @@ const G={ph:'',zt:0,lim:70,city:0,sv:null,tv:null,ft:0,e:[],on:0,over:0,dead:0,f
   else if(m=='cs'){if(G.wait>0)return;const a=PL.a||b.some(e=>e.a&&!e.team),c=b.some(e=>e.a&&e.team);if(a&&c)return;const w=a?0:1;G.sc[w]++;G.wait=2.5;if(G.sc[w]>=4)G.end(w==0)}
   else{const L=m=='dm'?15:5;if(PL.k>=L)G.end(1);else if(b.some(e=>e.k>=L))G.end(0)}},
  end(w,pl){if(!G.on)return;G.on=0;G.over=1;const m=G.m;let h='';if(m=='br')w=pl==1;
-  if(m=='gl'){const SL=VXMP.real()?STAR_LOSS_MP:STAR_LOSS,b=GR.info(S.gs);S.gs=w?(S.gs|0)+STAR_WIN:Math.max(GR.floor(S.gs),(S.gs|0)-SL);const a=GR.info(S.gs);if(a.r>=5&&b.r<5)S.gmd=(S.gmd|0)+1;h=`<div style='display:flex;justify-content:center'>${GR.html(a,{nw:!!w})}</div><p>${w?'<b>+'+STAR_WIN+' ★</b>':(SL?'<b>-'+SL+' ★</b>':'Sem perda de estrelas')}${a.r>b.r?' · Subiu de patente: <b>'+b.n+'</b> → <b>'+a.n+'</b>!':''}${a.r>=5&&b.r<5?'<br><b>Medalha do Mestre conquistada!</b><br><b>👕 Camisa Mestre desbloqueada! Equipe no Cofre.</b>':''}${a.r>=6&&b.r<6?'<br><b>Medalha de Elite conquistada!</b>':''}</p>`}
+  if(m=='gl'){const SL=VXMP.real()?STAR_LOSS_MP:STAR_LOSS,b=GR.info(S.gs);S.gs=w?(S.gs|0)+STAR_WIN:Math.max(GR.floor(S.gs),(S.gs|0)-SL);const a=GR.info(S.gs);if(a.r>=5&&b.r<5)S.gmd=(S.gmd|0)+1;h=`<div style='display:flex;justify-content:center'>${GR.html(a,{nw:!!w})}</div><p>${w?'<b>+'+STAR_WIN+' ★</b>':(SL?'<b>-'+SL+' ★</b>':'Sem perda de estrelas')}${a.r>b.r?' · Subiu de patente: <b>'+b.n+'</b> → <b>'+a.n+'</b>!':''}${a.r>=5&&b.r<5?'<br><b>Medalha do Mestre conquistada!</b><br><b>👕 Camisa Mestre liberada! Colete no menu EVENTOS.</b>':''}${a.r>=6&&b.r<6?'<br><b>Medalha de Elite conquistada!</b>':''}</p>`}
   else if(GM[m].r){const o=S.rp[m],d=m=='br'?(pl==1?40:pl<=3?25:pl<=10?10:pl<=30?0:-10)+3*PL.k:(w?25:-12);S.rp[m]=Math.max(0,o+d);h=`<p>Patente: <b>${rk(o)}</b> → <b>${rk(S.rp[m])}</b> (${d>=0?'+':''}${d} pts)</p>`+(m=='br'?`<p>Posição: <b>#${pl}</b> de 60</p>`:`<p>Placar: <b>${G.sc[0]} x ${G.sc[1]}</b></p>`)}
   const cn=w?60:20;S.coins+=cn;try{window.VXAVB&&VXAVB.bump(!!w,PL.k,G.t,pl,m)}catch(_e){}save();refresh();const fin=()=>modal(w?'VITÓRIA':'DERROTA',h+`<p>Abates: <b>${PL.k}</b> · +${cn} moedas</p>`+(window.VXAVB?VXAVB.last():''));w?BY.show(fin):fin()},
  fm(){const m=G.m,h='❤ '+Math.ceil(PL.hp);$('#gi').textContent=m=='br'?`${{plane:'AVIÃO · toque em PULAR',fall:'QUEDA · PULAR abre o paraquedas',chute:'PLANANDO'}[G.ph]||'ZONA '+(G.z|0)+'m'} · RESTAM ${G.e.filter(e=>e.a).length+PL.a} · ABATES ${PL.k} · ${h}`:m=='cs'?`${G.sc[0]} x ${G.sc[1]} · RODADA ${G.rd} · ${h}`:`ABATES ${PL.k}/${m=='dm'?15:5} · ${h}`},
@@ -5010,7 +5010,7 @@ safe(()=>{
 },'ui-eventos');
 /* ---- relógio: contagem regressiva, selo de novidades, tempo de partida ---- */
 setInterval(()=>{safe(()=>{const c=cdTxt(),e=$('#xzcd');if(e)e.textContent='⏳ '+c;if(typeof mode!='undefined'&&mode=='game'){mq();inc('play',1)}
- if(rollNote){toast(rollNote);rollNote=''}const x=X(),n=Date.now(),q=mq(),pend=dst().can||x.gt.some(t=>t<=n)||MS.some(m=>(q.v[m[0]]|0)>=m[2]&&!q.c[m[0]]);const g=$('#xzbdg');if(g)g.classList.toggle('on',pend);
+ if(rollNote){toast(rollNote);rollNote=''}const x=X(),n=Date.now(),q=mq(),pend=dst().can||x.gt.some(t=>t<=n)||MS.some(m=>(q.v[m[0]]|0)>=m[2]&&!q.c[m[0]])||!!(window.MST&&MST.pending&&MST.pending());const g=$('#xzbdg');if(g)g.classList.toggle('on',pend);
  if(!$('#xzh').hidden&&tab=='gifts')render();else if(!$('#xzh').hidden)$('#xzcd2').textContent='⏳ '+c},'tick')},1000);
 safe(()=>{X();mq();inc('in');save();if(rollNote){toast(rollNote);rollNote=''}},'init');
 
@@ -6140,7 +6140,9 @@ const LOOK={top:'mst',vest:'nenhum'};
 VIOXAR.addSkin('mst',{look:LOOK,colors:{}});
 // ---------- estado: quem chegou na patente Mestre (ou acima) recebe a camisa no Cofre ----------
 const GOT=()=>{try{if((S.gmd|0)>0)return true;return GR.info(S.gs|0).r>=5}catch(e){return(S.gs|0)>=33}};
-const owned=()=>{if(S.xm&&S.xm.own&&S.xm.own.sk_mestre)return true;if(S.mstOwn)return true;if(GOT()){S.mstOwn=1;try{save()}catch(e){}return true}return false};/* quem já era Mestre antes da camisa existir também recebe, e a posse fica gravada no save */
+const owned=()=>!!(S.xm&&S.xm.own&&S.xm.own.sk_mestre)||!!S.mstCol;/* só tem a camisa quem COLETOU no menu Eventos (e só Mestre ou acima consegue coletar) */
+const can=()=>GOT(),pending=()=>GOT()&&!owned();
+function collect(){if(!GOT()||owned())return false;S.mstCol=1;try{save()}catch(e){}return true}
 const lcOn=()=>{try{return !!(S.lcdp&&Object.keys(S.lcdp).some(k=>S.lcdp[k]))}catch(e){return false}};
 const on=()=>!!S.mst&&!S.set&&!S.oni&&!S.rap&&!S.tit&&!S.cth&&!S.max&&!lcOn()&&owned();
 function attach(g){const u=g.userData,base=u.fx,SZ=VIOXAR.SIZE;let eq=-1,lt=0;
@@ -6163,10 +6165,10 @@ function fill(g,tab,refill){if(tab!=2||!owned())return;
  g.insertAdjacentHTML('afterbegin',`<div class='it mst${on()?' on':''}' data-mst=1><img class=pv alt='' src='${thumb()}'><b class=sn>Camisa Mestre</b><em class=rar>MESTRE</em></div>`);
  const emp=[...g.querySelectorAll('i.it')];if(emp.length)emp.pop().remove();
  g.querySelectorAll('[data-mst]').forEach(x=>x.onclick=()=>{toggle();refill()})}
-window.MST={apply,fill,toggle,thumb,on,owned};
+window.MST={apply,fill,toggle,thumb,on,owned,can,pending,collect,collected:owned};
 if(on())setChar();
-/* aviso único para quem já é Mestre (ou acima) quando a camisa chega */
-{let n=0;const iv=setInterval(()=>{try{if(++n>60){clearInterval(iv);return}if(!S.id||S.mstSeen)return;if(owned()){S.mstSeen=1;save();clearInterval(iv);const d=document.createElement('div');d.textContent='👕 Camisa Mestre adicionada ao seu Cofre!';d.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:99999;padding:10px 18px;border-radius:8px;background:linear-gradient(90deg,#9b0b17,#e0141e);color:#fff;font:700 15px system-ui,sans-serif;border:2px solid #ffc82b;box-shadow:0 4px 18px #000a;pointer-events:none';document.body.appendChild(d);setTimeout(()=>d.remove(),4500)}}catch(e){}},2000)}
+/* aviso único: a camisa está liberada para coletar no menu Eventos */
+{let n=0;const iv=setInterval(()=>{try{if(++n>60){clearInterval(iv);return}if(!S.id||S.mstSeen)return;if(pending()){S.mstSeen=1;save();clearInterval(iv);const d=document.createElement('div');d.textContent='👕 Camisa Mestre liberada! Colete no menu EVENTOS.';d.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:99999;padding:10px 18px;border-radius:8px;background:linear-gradient(90deg,#9b0b17,#e0141e);color:#fff;font:700 15px system-ui,sans-serif;border:2px solid #ffc82b;box-shadow:0 4px 18px #000a;pointer-events:none';document.body.appendChild(d);setTimeout(()=>d.remove(),4500)}}catch(e){}},2000)}
 }catch(e){console.error('MST',e)}})();
 </script>
 <!-- ===== SKIN TITÃ (musculoso, sem roupa, cabelo escuro bagunçado e sorriso de dentes — estilo Minecraft, igual à foto): peças 3D em blocos + Cofre ===== -->
@@ -7363,24 +7365,34 @@ const sig=()=>{const a=ab();return a.a+a.b+a.f};
 
 /* ---------- EVENTO: AVATAR E BANNER (resgate: 10 partidas de Gladiadores) ---------- */
 const EVR=[{id:'av0',k:'a',t:'AVATAR'},{id:'bn0',k:'b',t:'BANNER'}];
-let bypass=false;
+let bypass=false,evTab=0;
 const SQ=(()=>{let s=11,o='';const n=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=0;i<30;i++){const z=14+n()*40|0;o+='<i class="sq" style="left:'+(n()*96|0)+'%;top:'+(n()*96|0)+'%;width:'+z+'px;height:'+z+'px"></i>'}return o})();
+const mpend=()=>{try{return !!(window.MST&&MST.pending())}catch(e){return false}};
+function mstMain(){let got=false,can=false,on=false,img='';try{got=MST.collected();can=MST.can();on=MST.on();img=MST.thumb()}catch(e){}
+ const im=h=>img?'<img alt="" src="'+img+'" style="height:'+h+';max-width:100%;object-fit:contain;filter:drop-shadow(0 4px 10px #000a)">':'';
+ const btn=got?(on?'<button class="vev-btn ok" disabled>EQUIPADO ✔</button>':'<button class="vev-btn go" data-meq="1">EQUIPAR</button>'):(can?'<button class="vev-btn go" data-mcl="1">COLETAR</button>':'<button class="vev-btn" disabled>🔒 SÓ PARA MESTRE</button>');
+ return '<div class="vev-main"><div class="vev-art">'+SQ+im('clamp(120px,42vh,320px)')+'<div class="vev-ttl"><b>CAMISA</b><b class="y">MESTRE</b></div></div>'
+ +'<div class="vev-rt"><div class="vev-cards" style="grid-template-columns:1fr"><div class="vev-card"><small>CAMISA MESTRE</small><div class="vev-pv">'+im('clamp(70px,22vh,150px)')+'</div><div style="width:100%"><div class="vev-bar"><i style="width:'+(got||can?100:0)+'%"></i></div><div class="vev-n">'+(got?'COLETADA':can?'DISPONÍVEL':'BLOQUEADA')+'</div>'+btn+'</div></div></div>'
+ +'<div class="vev-how"><h4>COMO PARTICIPAR</h4>Chegue na patente <b>MESTRE</b> no modo GLADIADORES para liberar a camisa. Depois é só COLETAR aqui: ela vai para o Cofre (aba 👕) e pode ser equipada a qualquer momento. Exclusiva de quem é Mestre ou acima.</div></div></div>'}
 function evHTML(){const e=ev(),n=Math.min(e.gl,EV_N),done=e.gl>=EV_N,a=ab();
  const card=R=>{const it=item(R.k=='a'?AVS:BNS,R.id),got=!!e.c[R.id],eq=got&&a[R.k]==R.id;
   const pv=R.k=='a'?'<span class="vab-a" style="--s:clamp(48px,13vh,100px);border-color:#ffc233"><img src="'+artAv(it)+'"></span>':'<div class="vev-bp" style="background-image:url('+artBn(it)+')"></div>';
   const btn=got?(eq?'<button class="vev-btn ok" disabled>EQUIPADO ✔</button>':'<button class="vev-btn go" data-eq="'+R.id+'">EQUIPAR</button>'):(done?'<button class="vev-btn go" data-cl="'+R.id+'">COLETAR</button>':'<button class="vev-btn" disabled>COLETAR</button>');
   return '<div class="vev-card"><small>'+R.t+' '+esc2(it.n).toUpperCase()+'</small><div class="vev-pv">'+pv+'</div><div style="width:100%"><div class="vev-bar"><i style="width:'+(got?100:n/EV_N*100)+'%"></i></div><div class="vev-n">'+(got?EV_N:n)+'/'+EV_N+'</div>'+btn+'</div></div>'};
  const pend=done&&EVR.some(R=>!e.c[R.id]);
- return '<button class="vev-x" data-x aria-label="Fechar">✕</button><div class="vev-top"><b>EVENTOS</b></div><div class="vev-body"><div class="vev-side"><button class="vev-tab on">AVATAR E BANNER'+(pend?'<i></i>':'')+'</button></div>'
- +'<div class="vev-main"><div class="vev-art">'+SQ+'<span class="vab-a" style="--s:clamp(70px,24vh,170px)"><img src="'+artAv(AVS[0])+'"></span><div class="vev-ban" style="background-image:url('+artBn(BNS[0])+')"></div><div class="vev-ttl"><b>AVATAR E BANNER</b><b class="y">EXCLUSIVOS</b></div></div>'
- +'<div class="vev-rt"><div class="vev-cards">'+EVR.map(card).join('')+'</div><div class="vev-how"><h4>COMO PARTICIPAR</h4>Termine '+EV_N+' partidas do modo GLADIADORES para desbloquear! Depois é só COLETAR. O Avatar e o Banner vão direto para a Coleção (abas AVATAR e BANNER) e podem ser usados a qualquer momento.</div></div></div></div>'}
+ return '<button class="vev-x" data-x aria-label="Fechar">✕</button><div class="vev-top"><b>EVENTOS</b></div><div class="vev-body"><div class="vev-side"><button class="vev-tab'+(evTab?'':' on')+'" data-tab="0">AVATAR E BANNER'+(pend?'<i></i>':'')+'</button><button class="vev-tab'+(evTab?' on':'')+'" data-tab="1">CAMISA MESTRE'+(mpend()?'<i></i>':'')+'</button></div>'
+ +(evTab?mstMain():'<div class="vev-main"><div class="vev-art">'+SQ+'<span class="vab-a" style="--s:clamp(70px,24vh,170px)"><img src="'+artAv(AVS[0])+'"></span><div class="vev-ban" style="background-image:url('+artBn(BNS[0])+')"></div><div class="vev-ttl"><b>AVATAR E BANNER</b><b class="y">EXCLUSIVOS</b></div></div>'
+ +'<div class="vev-rt"><div class="vev-cards">'+EVR.map(card).join('')+'</div><div class="vev-how"><h4>COMO PARTICIPAR</h4>Termine '+EV_N+' partidas do modo GLADIADORES para desbloquear! Depois é só COLETAR. O Avatar e o Banner vão direto para a Coleção (abas AVATAR e BANNER) e podem ser usados a qualquer momento.</div></div></div>')+'</div>'}
 const paintEv=()=>{const d=document.getElementById('vev');if(d)d.innerHTML=evHTML()};
 const closeEv=()=>{const d=document.getElementById('vev');if(d)d.remove()};
-function openEv(){closeEv();const d=document.createElement('div');d.id='vev';d.innerHTML=evHTML();document.body.appendChild(d);bp(660,.05);
+function openEv(){closeEv();evTab=0;const d=document.createElement('div');d.id='vev';d.innerHTML=evHTML();document.body.appendChild(d);bp(660,.05);
  d.addEventListener('click',x=>{const b=x.target.closest&&x.target.closest('button');if(!b)return;
   if(b.dataset.x!=null){closeEv();bp(330,.05)}
   else if(b.dataset.cl){const id=b.dataset.cl,e=ev();if(e.gl>=EV_N&&!e.c[id]){e.c[id]=1;const a=ab();if(!a.o.includes(id))a.o.push(id);save();flush();bp(880,.12);paintEv()}}
-  else if(b.dataset.eq){const R=EVR.find(r=>r.id==b.dataset.eq);if(R&&ev().c[R.id]){equip(R.k,R.id);paintEv()}}})}
+  else if(b.dataset.eq){const R=EVR.find(r=>r.id==b.dataset.eq);if(R&&ev().c[R.id]){equip(R.k,R.id);paintEv()}}
+  else if(b.dataset.tab!=null){evTab=+b.dataset.tab?1:0;paintEv();bp(500,.04)}
+  else if(b.dataset.mcl){try{if(MST.collect()){flush();bp(880,.12)}}catch(er){console.error(er)}paintEv()}
+  else if(b.dataset.meq){try{MST.toggle()}catch(er){console.error(er)}paintEv()}})}
 document.addEventListener('click',e=>{if(bypass)return;const b=e.target.closest&&e.target.closest('#xzn');if(!b)return;e.stopImmediatePropagation();e.preventDefault();openEv()},true);
 
 window.VXAVB={openEv,sbrow,sba,sig,av,img,bg,profile,bind,get,bump,last,pub,lv,lvInfo,rename:openName,paint:paintLobby,AVS,BNS,FRS,artBn};
