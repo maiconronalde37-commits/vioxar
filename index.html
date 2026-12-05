@@ -7068,7 +7068,7 @@ function profile(id,hint){id=+id;if(!id)return;
 let lastSig='',lastTry=0;
 const pubData=()=>{const a=ab(),s=st();return Object.assign({pid:+S.id,av:a.a,fr:a.f,bn:a.b,lv:lv(),xp:s.xp,gs:S.gs|0,gmd:S.gmd|0,w:s.w,k:s.k,g:s.g},{nick:String(S.cn||S.name||'Jogador').slice(0,16)},window.VXLOOK?{lk:VXLOOK.pub()}:{})};
 function pub(f){try{if(!S.id||!window.VXCLOUD||!VXCLOUD.active())return;const db=VXCLOUD.db&&VXCLOUD.db(),uid=VXCLOUD.uid&&VXCLOUD.uid();if(!db||!uid)return;
- const d=pubData(),sig=JSON.stringify(d);if(!f&&sig==lastSig)return;lastTry=Date.now();
+ const d=JSON.parse(JSON.stringify(pubData())),sig=JSON.stringify(d);if(!f&&sig==lastSig)return;lastTry=Date.now();
  db.collection('players').doc(uid).set(d,{merge:true}).then(()=>{lastSig=sig}).catch(e=>console.warn('players/avatar (confira as regras do Firestore)',e))}catch(e){console.warn(e)}}
 function paintLobby(){try{document.querySelectorAll('#lobby .prof .av').forEach(el=>{if(!S.id)return;const s=document.createElement('div');el.querySelectorAll('.vab-i').forEach(x=>x.remove());el.insertAdjacentHTML('afterbegin',img(S.id));el.querySelectorAll('.px,svg').forEach(x=>{if(!x.closest('.vfb'))x.style.display='none'})});try{VX.paint(S.id)}catch(e){}}catch(e){}}
 setInterval(()=>{try{if(!S.id)return;const a=ab();const k=a.a+a.b+a.f+S.id;if(paintLobby.k!=k||!document.querySelector('#lobby .prof .vab-i')){paintLobby.k=k;paintLobby()}if(Date.now()-lastTry>3000)pub();paintLv()}catch(e){}},1500);
@@ -7729,7 +7729,7 @@ function pub(){
  const inv=S.inv||[];let st=S.set;if(!((st=='rei'&&inv.includes('Rei Dourado'))||(st=='sombra'&&inv.includes('Sombra Real'))))st='';
  const on=m=>{try{return window[m]&&window[m].on&&window[m].on()?1:0}catch(e){return 0}};
  const l=st?'':KEYS.map(k=>S.lcdp&&S.lcdp[k]?1:0).join('');
- let bd=[];try{const P=window.VXPASS;bd=(P&&P.badges?P.badges():[]).map(b=>[b.id,b.lv|0,b.e?1:0])}catch(e){}
+ let bd=[];try{const P=window.VXPASS;bd=(P&&P.badges?P.badges():[]).map(b=>String(b.id)+'|'+(b.lv|0)+'|'+(b.e?1:0))}catch(e){}
  return{s:st,o:on('ONI'),r:on('RAP'),t:on('TIT'),x:(()=>{try{return window.MAX&&MAX.key?MAX.key():''}catch(e){return''}})(),l:l==='00000'?'':l,p:S.punho=='rei'?'rei':'',bd}}
 
 /* ---------- monta o personagem de outro jogador (troca S só por um instante) ---------- */
@@ -7775,7 +7775,7 @@ window.VXLOOK={pub,build};window.VXPF={open};
 
 /* ---------- registro do jogador para a tela de perfil ---------- */
 const norm=r=>{const c=window.VXDIR&&VXDIR.cache&&VXDIR.cache[r.id]||{},lk=c.lk||null;
- return Object.assign({},r,{__pf:1,lk,bd:lk&&lk.bd||[],ch:c.ch!=null?c.ch:undefined,bot:isBot(r.id)||r.bot})};
+ return Object.assign({},r,{__pf:1,lk,bd:((lk&&lk.bd)||[]).map(b=>typeof b=='string'?b.split('|').map((x,i)=>i?+x:x):b),ch:c.ch!=null?c.ch:undefined,bot:isBot(r.id)||r.bot})};
 function open(id,hint){closePop();id=+id;const V=window.VXAVB;if(!V)return;
  let db=null;try{db=window.VXCLOUD&&VXCLOUD.active()&&VXCLOUD.db&&VXCLOUD.db()}catch(e){}
  const r0=norm(V.get(id,hint));if(db&&!isBot(id)&&!(r0.av||r0.bn||r0.lv||r0.xp))r0.__ld=1;/* sem dados ainda: mostra "carregando" em vez de informação errada */
