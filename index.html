@@ -6140,7 +6140,7 @@ const LOOK={top:'mst',vest:'nenhum'};
 VIOXAR.addSkin('mst',{look:LOOK,colors:{}});
 // ---------- estado: quem chegou na patente Mestre (ou acima) recebe a camisa no Cofre ----------
 const GOT=()=>{try{if((S.gmd|0)>0)return true;return GR.info(S.gs|0).r>=5}catch(e){return(S.gs|0)>=33}};
-const owned=()=>!!(S.xm&&S.xm.own&&S.xm.own.sk_mestre)||GOT();
+const owned=()=>{if(S.xm&&S.xm.own&&S.xm.own.sk_mestre)return true;if(S.mstOwn)return true;if(GOT()){S.mstOwn=1;try{save()}catch(e){}return true}return false};/* quem já era Mestre antes da camisa existir também recebe, e a posse fica gravada no save */
 const lcOn=()=>{try{return !!(S.lcdp&&Object.keys(S.lcdp).some(k=>S.lcdp[k]))}catch(e){return false}};
 const on=()=>!!S.mst&&!S.set&&!S.oni&&!S.rap&&!S.tit&&!S.cth&&!S.max&&!lcOn()&&owned();
 function attach(g){const u=g.userData,base=u.fx,SZ=VIOXAR.SIZE;let eq=-1,lt=0;
@@ -6165,6 +6165,8 @@ function fill(g,tab,refill){if(tab!=2||!owned())return;
  g.querySelectorAll('[data-mst]').forEach(x=>x.onclick=()=>{toggle();refill()})}
 window.MST={apply,fill,toggle,thumb,on,owned};
 if(on())setChar();
+/* aviso único para quem já é Mestre (ou acima) quando a camisa chega */
+{let n=0;const iv=setInterval(()=>{try{if(++n>60){clearInterval(iv);return}if(!S.id||S.mstSeen)return;if(owned()){S.mstSeen=1;save();clearInterval(iv);const d=document.createElement('div');d.textContent='👕 Camisa Mestre adicionada ao seu Cofre!';d.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:99999;padding:10px 18px;border-radius:8px;background:linear-gradient(90deg,#9b0b17,#e0141e);color:#fff;font:700 15px system-ui,sans-serif;border:2px solid #ffc82b;box-shadow:0 4px 18px #000a;pointer-events:none';document.body.appendChild(d);setTimeout(()=>d.remove(),4500)}}catch(e){}},2000)}
 }catch(e){console.error('MST',e)}})();
 </script>
 <!-- ===== SKIN TITÃ (musculoso, sem roupa, cabelo escuro bagunçado e sorriso de dentes — estilo Minecraft, igual à foto): peças 3D em blocos + Cofre ===== -->
