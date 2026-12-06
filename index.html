@@ -2015,10 +2015,9 @@ $('#mx').onclick=()=>{if(G.over){G.over=0;setMode('lobby')}$('#modal').hidden=tr
 const hex=c=>'#'+c.toString(16).padStart(6,'0');
 const MENU={
  mode(){const c=$('#gm'),card=k=>{const g=GM[k],[a,b]=g.c.split(',');return `<button class='mc${S.gm==k?' on':''}${g.r?' big':''}${k=='gl'?'':' dv'}' data-k=${k} style='background:${a}'>${ART[k]()}${k=='gl'?`<span class=mr>${GR.html(GR.info(S.gs),{sm:1})}</span>`:''}<span class=mn>${g.n}</span><small>${g.d}</small></button>`};
-  c.innerHTML=`<div class=cmt><h1>MODO DE JOGO</h1></div><div class=mcs>${Object.keys(GM).map(card).join('')}</div><div class=gmaps><span>MAPA</span><button data-m=vioxar class="${S.glmap=='vioxar'?'on':''}">ARENA VIOXAR</button><button data-m=combate class="${S.glmap!='classico'&&S.glmap!='vioxar'?'on':''}">ARENA DO COMBATE</button><button data-m=classico class="${S.glmap=='classico'?'on':''}">ARENA CLÁSSICA</button></div><button class=bv id=bv3>‹ VOLTAR</button>`;c.hidden=false;beep(660,.05);
+  c.innerHTML=`<div class=cmt><h1>MODO DE JOGO</h1></div><div class=mcs>${Object.keys(GM).map(card).join('')}</div><button class=bv id=bv3>‹ VOLTAR</button>`;c.hidden=false;beep(660,.05);
   c.querySelectorAll('.mc').forEach(b=>b.onclick=()=>{if(b.dataset.k!='gl'){GR.dev();return}S.gm='gl';S.mode=0;save();refresh();c.hidden=true;beep(660,.06)});
-  c.querySelectorAll('.gmaps button').forEach(b=>b.onclick=()=>{S.glmap='vioxar';save();c.querySelectorAll('.gmaps button').forEach(x=>x.classList.toggle('on',x===b));beep(660,.05)});
-  $('#bv3').onclick=()=>{c.hidden=true;beep(330,.05)}},
+    $('#bv3').onclick=()=>{c.hidden=true;beep(330,.05)}},
  char(){const c=$('#cm');c.innerHTML=`<div class=cmt><div class=prof><b id=cmn></b><small>ID ${S.id}</small></div><div class=cur><span>🪙 <b>${S.coins}</b></span><span>💎 <b>${S.dia}</b></span></div><h1>PERSONAGEM</h1></div><div class=cg>${'<div class=sl></div>'.repeat(10)}</div><button class=bv id=bv2>‹ VOLTAR</button><p class=cmh>Selecione seu personagem</p>`;$('#cmn').textContent=S.name;c.hidden=false;beep(660,.05);$('#bv2').onclick=()=>{c.hidden=true;beep(330,.05)}},
  cust(){const o=(a,b)=>`<option value='${a}'>${b}</option>`;modal('Modo de jogo',`<div class='grid' style='grid-template-columns:1fr 1fr'><button class='cc' id='m0'>Treinamento</button><button class='cc' id='m1'>Personalizado</button></div><p id='mdsc'></p><div id='mcf'></div>`,()=>{const draw=()=>{$('#m0').classList.toggle('on',!S.mode);$('#m1').classList.toggle('on',!!S.mode);$('#mn').textContent=GM[S.gm].n;$('#mdsc').textContent=S.mode?'Monte sua sala: escolha o horário do dia, a gravidade e a velocidade.':'Mapa livre para correr, pular e explorar sem pressão.';$('#mcf').innerHTML=S.mode?`<label>Horário<select id='c1'>${o(0,'Dia')}${o(1,'Pôr do sol')}${o(2,'Noite')}</select></label><label>Gravidade<select id='c2'>${o(1,'Normal')}${o(.5,'Baixa')}${o(.25,'Lunar')}</select></label><label>Velocidade<select id='c3'>${o(1,'Normal')}${o(1.5,'Rápida')}${o(.7,'Lenta')}</select></label>`:'';if(S.mode){$('#c1').value=S.sky;$('#c2').value=S.grav;$('#c3').value=S.spd;$('#c1').onchange=e=>{S.sky=+e.target.value;save()};$('#c2').onchange=e=>{S.grav=+e.target.value;save()};$('#c3').onchange=e=>{S.spd=+e.target.value;save()}}};$('#m0').onclick=()=>{S.mode=0;S.gm='tr';save();draw();beep(500,.06)};$('#m1').onclick=()=>{S.mode=1;S.gm='pe';save();draw();beep(500,.06)};draw()})},
  cofre(){const c=$('#cf'),L=$('#lobby'),hx=[0,1,0,1,0,1].map((v,i)=>`<i class=hx style='left:${v?'calc(var(--s)*.95)':0};top:calc(var(--s)*.72*${i})'></i>`).join('');
@@ -3101,7 +3100,7 @@ const setWalls=on=>{if(L2.vx){SQ.visible=false;GLVX.walls(on);return}while(wallS
  if(on)for(const cz of[S0,-S0])for(const[x,z,hw,hd]of[[-6.1,cz,.15,6.15],[6.1,cz,.15,6.15],[0,cz-6.1,6.15,.15],[0,cz+6.1,6.15,.15]]){const s={x,z,hw,hd,h:H};wallS.push(s);solids.push(s)}
  SQ.visible=on};
 const L2={on:0,vx:0,gls:0,nt:0,sv:null,tv:null,lock(){return L2.gls>0},left(){return Math.max(0,L2.gls)},
- enter(){build();if(L2.on)return;L2.on=1;L2.kp=0;const vx=S.glmap=='vioxar'&&!!window.GLVX,cb=!vx&&S.glmap!='classico';L2.cb=cb;L2.vx=vx;if(cb)buildCombate();if(vx)GLVX.enter();L2.sv=solids.splice(0);L2.tv=trees.splice(0);solids.push(...(vx?GLVX.solids:cb?combateS:arenaS));W.visible=false;A.visible=!cb&&!vx;AC.visible=cb;(cb?AC:A).add(SQ);G.lim=vx?GLVX.half:cb?44:30;
+ enter(){build();if(L2.on)return;L2.on=1;L2.kp=0;const vx=!!window.GLVX,cb=!vx;/* ARENA VIOXAR é o único mapa oficial; o antigo só entra se o módulo GLVX falhar ao carregar */L2.cb=cb;L2.vx=vx;if(cb)buildCombate();if(vx)GLVX.enter();L2.sv=solids.splice(0);L2.tv=trees.splice(0);solids.push(...(vx?GLVX.solids:cb?combateS:arenaS));W.visible=false;A.visible=!cb&&!vx;AC.visible=cb;(cb?AC:A).add(SQ);G.lim=vx?GLVX.half:cb?44:30;
   if(cb){L2.fg=sc.fog?[sc.fog.near,sc.fog.far]:0;if(sc.fog){sc.fog.near=140;sc.fog.far=300}L2.lt=[sun.intensity,hemi.intensity,sun.color.getHex()];sun.intensity=1.05;hemi.intensity=.9;sun.color.setHex(0xfff1d8)}},
  exit(){if(!L2.on)return;L2.on=0;L2.kp=0;setWalls(false);if(L2.vx){GLVX.exit();L2.vx=0}solids.splice(0);solids.push(...L2.sv);trees.splice(0);trees.push(...L2.tv);W.visible=true;A.visible=false;AC.visible=false;A.add(SQ);if(L2.lt){sun.intensity=L2.lt[0];hemi.intensity=L2.lt[1];sun.color.setHex(L2.lt[2]);L2.lt=0}if(L2.fg&&sc.fog){sc.fog.near=L2.fg[0];sc.fog.far=L2.fg[1]}L2.fg=0;G.lim=70;L2.gls=0;L2.nt=0;
   if(panel){panel.style.display='none';cartEl.style.display='none';document.getElementById('glt').style.display='none'}},
@@ -4656,7 +4655,7 @@ const table=(X,list,me)=>{let o=`<rect x="${X}" y="279" width="594" height="39" 
   if(!p)continue;const s=stat(p),dy=i*59.5;
   o+=`<g transform="translate(0 ${dy})"${window.VXAVB?VXAVB.sba(p,nk(p),p===PL||!!p.isP):''}>`+(window.VXAVB?VXAVB.sbrow(X,p,nk(p),p===PL||!!p.isP):face(X+53,mine))+pxt(nk(p),X+125,339,12.5,'#fff',0,150)+pxt(`${s.k} / ${s.d} / ${s.a}`,X+323,340,11.5,'#fff',.5)+pxt(Math.round(s.dm),X+444,340,11.5,'#fff',.5)+'</g>'}
  return o};
-const paint=()=>{const foes=G.e.filter(e=>e.team!=PL.team),map=S.glmap=='vioxar'?'ARENA VIOXAR':S.glmap=='classico'?'ARENA CLÁSSICA':'ARENA DO COMBATE';
+const paint=()=>{const foes=G.e.filter(e=>e.team!=PL.team),map='ARENA VIOXAR';
  const key=[pw,ew,map,(window.VXAVB?VXAVB.sig():''),...[PL,...foes].map(p=>{const s=stat(p);return[nk(p),s.k,s.d,s.a,Math.round(s.dm)]})].join('|');if(key==sig)return;sig=key;
  sb.innerHTML=`<svg viewBox="0 0 1555 720" preserveAspectRatio="xMidYMid meet" shape-rendering="crispEdges"><defs><linearGradient id="glsb"><stop offset="0" stop-color="#0e4a8c"/><stop offset="1" stop-color="#1e90ff"/></linearGradient><linearGradient id="glso"><stop offset="0" stop-color="#ff7c1a"/><stop offset="1" stop-color="#a8440c"/></linearGradient></defs>
 ${pxt('GLADIADORES',172,19,17)}${pxt(map,172,49,10,'#b8b4bc')}
@@ -8382,7 +8381,7 @@ mx.addEventListener('click',()=>{btn.hidden=true});
 const SEARCH_MS=6000,COUNT_MS=10000,STALE_MS=14000;
 const q=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0');
 const cloud=()=>{try{return VXCLOUD.active()&&VXCLOUD.db()&&VXCLOUD.uid()?VXCLOUD.db():null}catch(e){return null}};
-const qref=db=>db.collection('rooms').doc(S.glmap=='vioxar'?'glq_vioxar':'glq');
+const qref=db=>db.collection('rooms').doc('glq_vioxar');
 let off=0,synced=0,cur=null;                 /* off = relógio do servidor - relógio local */
 const sNow=()=>Date.now()+off;
 async function clock(db){if(synced&&Date.now()-synced<300000)return;
