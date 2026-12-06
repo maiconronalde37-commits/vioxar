@@ -8224,6 +8224,12 @@ if(V&&!V._pfo){V._pfo=V.profile;
 #vxg .ch{height:min(48vh,360px);overflow:auto;display:flex;flex-direction:column;gap:6px;user-select:text}
 #vxg .ms{background:rgba(255,255,255,.08);border-radius:6px;padding:5px 9px;font:15px system-ui;word-break:break-word}#vxg .ms b{font:600 18px Teko,sans-serif;color:#ffd24d}#vxg .ms time{opacity:.55;font-size:11px;margin-left:6px}
 #vxg .tt{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#12061f;border:2px solid #ffc233;color:#fff;padding:10px 18px;border-radius:8px;font:600 17px system-ui;z-index:50;max-width:92vw;text-align:center;box-shadow:0 0 18px #000}
+.vxg-pb{position:relative;display:flex;align-items:center;gap:10px;padding:6px 48px 6px 10px;background:linear-gradient(90deg,#12061f,#3a1670);border-bottom:2px solid #ffc233;font:700 18px Teko,sans-serif;color:#fff;min-height:36px;overflow:hidden}
+.vxg-pb .lg{letter-spacing:1px;white-space:nowrap}.vxg-pb .lg span{color:#ffc233}
+.vxg-pb .gd{display:flex;align-items:center;gap:6px;min-width:0;background:rgba(0,0,0,.4);border:1px solid rgba(255,194,51,.5);padding:1px 10px 1px 4px;border-radius:16px;box-shadow:0 0 10px #ffb30055}
+.vxg-pb .gd b{font:600 18px Teko,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vxg-pb .gi{width:26px;height:26px;flex:none;filter:drop-shadow(0 0 4px #ffb300)}
+.vxg-pb .gd small{background:#ffc233;color:#1b0b3a;padding:0 5px;border-radius:3px;font:700 13px Teko,sans-serif}
 @media(max-width:640px){#vxg .nv{width:96px}#vxg .nv button{padding:9px 8px}}
 </style>
 <script id="vx-guild">
@@ -8278,6 +8284,14 @@ function open(){if(!box){box=document.createElement('div');box.id='vxg';box.inne
   box.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(el&&A[el.dataset.a]){e.stopPropagation();A[el.dataset.a](el)}});
   box.addEventListener('keydown',e=>{if(e.key=='Enter'){if(e.target.id=='vxi')A.send();if(e.target.id=='vxq')A.srch()}})}
  box.hidden=false;try{beep(660,.05)}catch(e){}box.querySelector('.mn').innerHTML='<h2>GUILDA</h2>Carregando…';load();clearInterval(timer);timer=setInterval(poll,4000)}
+/* ===== faixa da guilda no PERFIL (próprio e de outros jogadores), igual ao Free Fire ===== */
+const GC={};
+const guildOf=async id=>{const c=GC[id];if(c&&Date.now()-c.t<60000)return c.g;let g=null;try{g=(await api('of',{target:id})).guild}catch(e){return c?c.g:null}GC[id]={t:Date.now(),g};return g};
+const pbar=g=>`<div class="vxg-pb"><b class="lg">VIOXAR <span>ROYALE</span></b>${g?`<span class="gd">${emb(g.emblem,'gi')}<b>${esc(g.name)}</b><small>${esc(g.tag)}</small></span>`:''}</div>`;
+const paintProf=async d=>{try{const sm=d.querySelector('.vab-hd small'),m=sm&&/ID\s+(\d+)/.exec(sm.textContent),bx=d.querySelector('.vab-box');if(!m||!bx)return;const id=+m[1];
+ const put=g=>{const cur=bx.querySelector('.vxg-pb');if(cur)cur.outerHTML=pbar(g);else bx.insertAdjacentHTML('afterbegin',pbar(g))};
+ put(GC[id]&&GC[id].g);const g=await guildOf(id);if(document.body.contains(d)&&d.contains(bx))put(g)}catch(e){}};
+new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.id=='vab-prof'){const run=()=>paintProf(n);run();new MutationObserver(run).observe(n,{childList:true})}}))).observe(document.body,{childList:true});
 const mount=()=>{const rt=document.querySelector('#lobby .rt');if(!rt||rt.querySelector('[data-x=guilda]'))return;const b=document.createElement('button');b.dataset.guild='1';b.title='Guilda';b.innerHTML='<i class="px px-shield"></i>';b.onclick=e=>{e.stopPropagation();open()};rt.appendChild(b)};
 mount();window.VXGUILD={open};
 }catch(e){console.error('VXGUILD',e)}})();
