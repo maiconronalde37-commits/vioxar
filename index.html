@@ -2306,14 +2306,14 @@ $('#bf').addEventListener('pointerdown',()=>{if(ICE.ph){ICE.confirm();return}G.f
 // ---------- modos de jogo, patentes e combate ----------
 const RN=['Bronze','Prata','Ouro','Platina','Diamante','Mestre'],rk=p=>p>=1800?'Desafiante':RN[p/300|0]+' '+['I','II','III'][p%300/100|0];
 const GM={gl:{n:'GLADIADORES 1X1',d:'Duelo · 5 abates vencem',c:'#5b3b0a,#e0a62d',r:1,b:1},br:{n:'BATTLE ROYALE RANQUEADA',d:'60 jogadores · cidade grande · zona fecha',c:'#7a1f3d,#d9531e',b:1},cs:{n:'CS RANQUEADO',d:'3x3 · melhor de 7 rodadas',c:'#10346b,#3a8fd9',b:1},dm:{n:'MATA-MATA',d:'Todos contra todos · 15 abates',c:'#3d1f6b,#c04fd1',b:1},tr:{n:'TREINAMENTO',d:'Mapa livre sem pressão',c:'#14502c,#4cc16a'},pe:{n:'PERSONALIZADO',d:'Horário, gravidade e velocidade',c:'#2a3342,#6c7a91'}};
-const PL={isP:1,team:0,hp:100,a:1,k:0,x:0,z:0},rc=new T.Raycaster(),rr=a=>(Math.random()-.5)*2*a;
+const PL={isP:1,team:0,hp:100,a:1,k:0,x:0,z:0},HPM=()=>G.m=='gl'?200:100,rc=new T.Raycaster(),rr=a=>(Math.random()-.5)*2*a;window.HPM=HPM;
 const zone=new T.Mesh(new T.CylinderGeometry(1,1,40,48,1,true),new T.MeshBasicMaterial({color:0xff4d5e,transparent:true,opacity:.22,side:T.DoubleSide,fog:false}));zone.position.y=20;zone.visible=false;sc.add(zone);
 const los=(a,b,c,d)=>{for(let i=1;i<14;i++){const x=a+(c-a)*i/14,z=b+(d-b)*i/14;if(solids.some(s=>Math.abs(x-s.x)<s.hw&&Math.abs(z-s.z)<s.hd)||(window.ISL&&ISL.on&&ISL.hit(x,z)))return false}return true};
 const rpos=()=>{const a=Math.random()*6.28,r=18+Math.random()*42;return[Math.cos(a)*r,Math.sin(a)*r]};
 const wp=e=>{const m=G.m;if(m=='br'){if(window.ISL&&ISL.on){const q=ISL.rp(Math.max(10,G.z-6));e.wx=q[0];e.wz=q[1]}else{const r=Math.max(4,G.z-6)*Math.random(),a=Math.random()*6.28;e.wx=Math.cos(a)*r;e.wz=Math.sin(a)*r}}else if(m=='cs'){e.wx=rr(40);e.wz=(e.team?1:-1)*(10+Math.random()*40)}else{e.wx=PL.x+rr(15);e.wz=PL.z+rr(15)}};
-function spawn(team,ci,x,z,lk){let g=null;if(lk&&window.VXLOOK){try{g=VXLOOK.build(lk)}catch(err){console.warn('skin do jogador',err)}}if(!g)g=buildChar(CH[ci%6]);g.userData.armed=1;g.traverse(o=>{if(o.isMesh)o.castShadow=G.m!='br'});const e={g,team,hp:100,a:1,k:0,x,z,y:0,py:0,cd:1+Math.random(),wx:x,wz:z,fy:0,t:Math.random()*9};e.wk=SFX.kinds[Math.random()*4|0];g.userData.e=e;WLD.kit(e);g.position.set(x,0,z);sc.add(g);G.e.push(e)}
+function spawn(team,ci,x,z,lk){let g=null;if(lk&&window.VXLOOK){try{g=VXLOOK.build(lk)}catch(err){console.warn('skin do jogador',err)}}if(!g)g=buildChar(CH[ci%6]);g.userData.armed=1;g.traverse(o=>{if(o.isMesh)o.castShadow=G.m!='br'});const e={g,team,hp:HPM(),a:1,k:0,x,z,y:0,py:0,cd:1+Math.random(),wx:x,wz:z,fy:0,t:Math.random()*9};e.wk=SFX.kinds[Math.random()*4|0];g.userData.e=e;WLD.kit(e);g.position.set(x,0,z);sc.add(g);G.e.push(e)}
 function hurt(t,d,by,hd){if(t.rm&&by===PL)VXMP.hit(t,d);if(!t.a||!G.on||t.air||(window.GLX&&GLX.frozen()))return;if(by&&by!==PL&&hd===undefined){hd=Math.random()<.18;if(hd)d*=1.5}if(t.isP&&window.ISL&&ISL.on)d*=ISL.dm();const hp0=t.hp;t.hp-=d;try{window.GLX&&GLX.hit(t,Math.min(d,hp0),by,hd)}catch(_e){}if(t.isP){G.fl=.2;if(d>=5)SFX.hit()}if(t.hp>0)return;t.hp=0;t.a=0;if(by)by.k++;if(by===PL)try{WLD.SK.kill(t)}catch(_e){}try{window.GLX&&GLX.kill(t,by,hd)}catch(_e){}if(t.isP)G.dead=1;else{ICE.drop(t.x,t.z);WLD.dropBot(t)}if(G.m=='dm')t.rs=t.isP?2.5:3;if(G.m=='gl'&&G.on)GLD.next();G.chk()}
-function resp(o){const[x,z]=rpos();o.hp=100;o.a=1;if(o.isP){P.x=x;P.z=z;G.dead=0;me.visible=true}else{o.x=x;o.z=z;o.g.visible=true}}
+function resp(o){const[x,z]=rpos();o.hp=HPM();o.a=1;if(o.isP){P.x=x;P.z=z;G.dead=0;me.visible=true}else{o.x=x;o.z=z;o.g.visible=true}}
 function shoot(){const w=WLD.w();if(!w)return;SFX.shot(w.snd);try{WLD.SK.fire()}catch(_e){}me.userData.sh=t+.18;const sx=window.__scoped?0:.04,sp=w.sp*(window.__scoped?.3:1)*(window.VXG?VXG.spread():1),FX=window.VXFX;
  cam.updateMatrixWorld();/* a mira usa a câmera deste quadro (sem atraso) */
  const blk=(ry,d)=>{try{return !!(FX&&FX.blocked(ry,d))}catch(_e){return false}};/* efeito com erro nunca cancela o tiro */
@@ -3041,8 +3041,8 @@ const L2={on:0,gls:0,nt:0,sv:null,tv:null,lock(){return L2.gls>0},left(){return 
   if(cb){L2.fg=sc.fog?[sc.fog.near,sc.fog.far]:0;if(sc.fog){sc.fog.near=140;sc.fog.far=300}L2.lt=[sun.intensity,hemi.intensity,sun.color.getHex()];sun.intensity=1.05;hemi.intensity=.9;sun.color.setHex(0xfff1d8)}},
  exit(){if(!L2.on)return;L2.on=0;L2.kp=0;setWalls(false);solids.splice(0);solids.push(...L2.sv);trees.splice(0);trees.push(...L2.tv);W.visible=true;A.visible=false;AC.visible=false;A.add(SQ);if(L2.lt){sun.intensity=L2.lt[0];hemi.intensity=L2.lt[1];sun.color.setHex(L2.lt[2]);L2.lt=0}if(L2.fg&&sc.fog){sc.fog.near=L2.fg[0];sc.fog.far=L2.fg[1]}L2.fg=0;G.lim=70;L2.gls=0;L2.nt=0;
   if(panel){panel.style.display='none';cartEl.style.display='none';document.getElementById('glt').style.display='none'}},
- round(){const sd=window.GLSIDE||1,e=G.e[0],kp=!!(L2.kp&&PL.a&&!G.dead);L2.nt=0;PL.hp=100;PL.a=1;G.dead=0;PL.air=0;me.visible=true;P.x=0;P.z=S0*sd;P.y=0;P.vy=0;P.yaw=sd<0?Math.PI:0;P.face=sd<0?0:Math.PI;P.cr=P.pr=P.run=false;document.querySelectorAll('#hud .act.on').forEach(b=>b.classList.remove('on'));
-  if(e){e.hp=100;e.a=1;e.x=0;e.z=-S0*sd;e.fy=0;e.cd=1.5+Math.random();e.g.visible=true;e.g.position.set(0,0,-S0*sd);e.g.rotation.y=sd<0?Math.PI:0;e.g.userData.d0=0;WLD.kit(e)}
+ round(){const sd=window.GLSIDE||1,e=G.e[0],kp=!!(L2.kp&&PL.a&&!G.dead);L2.nt=0;PL.hp=HPM();PL.a=1;G.dead=0;PL.air=0;me.visible=true;P.x=0;P.z=S0*sd;P.y=0;P.vy=0;P.yaw=sd<0?Math.PI:0;P.face=sd<0?0:Math.PI;P.cr=P.pr=P.run=false;document.querySelectorAll('#hud .act.on').forEach(b=>b.classList.remove('on'));
+  if(e){e.hp=HPM();e.a=1;e.x=0;e.z=-S0*sd;e.fy=0;e.cd=1.5+Math.random();e.g.visible=true;e.g.position.set(0,0,-S0*sd);e.g.rotation.y=sd<0?Math.PI:0;e.g.userData.d0=0;WLD.kit(e)}
   {const iv=kp&&WLD.inv&&WLD.inv[1]!=null?[WLD.inv[0],WLD.inv[1]]:[null,16];WLD.inv=iv;WLD.am=[iv[0]!=null?WLD.S[iv[0]].mag:0,WLD.S[iv[1]].mag];WLD.cur=iv[0]!=null?0:1;L2.kd=kp&&(iv[0]!=null||iv[1]!=16)}WLD.held=false;WLD.equip0();money=CASH;sel=null;cat=0;L2.kp=1;
   setWalls(true);L2.gls=10;build();mark();panel.style.display='flex';cartEl.style.display='flex';document.getElementById('glt').style.display='none';ICE.toast(L2.kd?'Você manteve sua arma! Pode comprar mais.':'Compre sua arma!',L2.kd?'#7dffb0':'#ffd24a');try{window.GLX&&GLX.roundStart()}catch(_e){}},
  next(){L2.nt=2.5},
@@ -3383,7 +3383,7 @@ const G={ph:'',zt:0,lim:70,city:0,sv:null,tv:null,ft:0,e:[],on:0,over:0,dead:0,f
  clear(k){try{window.VXFX&&VXFX.reset()}catch(_e){}ICE.reset();WLD.clearGround();GLD.exit();G.e.forEach(e=>sc.remove(e.g));G.e=[];if(!k){G.unCity();zone.visible=false;G.on=0;G.fire=0;G.dead=0;PL.hp=100;PL.a=1;me.visible=true;G.hud(0)}},
  unCity(){if(!G.city)return;G.city=0;ISL.exit();solids.splice(0);solids.push(...G.sv);trees.splice(0);trees.push(...G.tv);G.lim=70;CT.visible=false;PLN.visible=false;cano.visible=false;G.ph='';PL.air=0;$('#bj').textContent='Pular'},
  stop(){PM.off();if(G.on&&G.m=='gl'){S.gs=Math.max(GR.floor(S.gs),(S.gs|0)-(VXMP.real()?STAR_LOSS_MP:STAR_LOSS));save()}G.clear()},
- begin(){try{window.VXFX&&VXFX.warm()}catch(_e){}G.clear();const m=S.gm;G.m=m;if(!GM[m].b)return;G.on=1;G.t=0;G.zt=0;G.wait=0;PL.k=0;PL.hp=100;PL.a=1;G.dead=0;G.hud(1);
+ begin(){try{window.VXFX&&VXFX.warm()}catch(_e){}G.clear();const m=S.gm;G.m=m;if(!GM[m].b)return;G.on=1;G.t=0;G.zt=0;G.wait=0;PL.k=0;PL.hp=HPM();PL.a=1;G.dead=0;G.hud(1);
   if(m=='br'){G.city=1;G.sv=solids.splice(0);G.tv=trees.splice(0);solids.push(...CS);ISL.enter();G.lim=140;W.visible=false;CT.visible=true;if(sc.fog){sc.fog.near=140;sc.fog.far=420}zone.visible=true;G.z=140;for(let i=0;i<59;i++){const q=ISL.rp();spawn(i+1,i,q[0],q[1])}try{VXMP.fill()}catch(_e){console.warn(_e)}PLN.position.set(-150,128,VXMP.pz(rr(80)));PLN.visible=true;G.ph='plane';PL.air=1;me.visible=false;$('#bj').textContent='PULAR';P.x=-150;P.z=PLN.position.z;P.y=128}
   else if(m=='cs'){G.sc=[0,0];G.rd=0;G.round()}
   else for(let i=0;i<(m=='dm'?5:1);i++){const[x,z]=rpos();spawn(i+1,i,x,z)}
@@ -3606,7 +3606,7 @@ const PM={on:0,t:0,tm:[],iv:0,
   $('#vm').innerHTML=`<b>Vivos ${PM.on?51:G.e.filter(e=>e.a).length+(PL.a?1:0)}</b><u>Mortes ${PL.k}</u>`;
   const d=((-P.yaw*57.3)%360+360)%360;$('#cp').textContent=['N','NE','L','SE','S','SO','O','NO'][Math.round(d/45)%8]+' '+Math.round(d)+'°';
   const r=Math.max(0,30-G.zt);$('#zb').innerHTML=r>0?`⚠ A zona segura fechará em <b>${String(r/60|0).padStart(2,'0')}:${String(Math.ceil(r)%60).padStart(2,'0')}</b>`:'⚠ A zona está fechando';
-  $('#hpn').textContent='HP '+Math.ceil(PL.hp)+'/100';$('#hps').style.width=Math.max(0,PL.hp)+'%'}};
+  $('#hpn').textContent='HP '+Math.ceil(PL.hp)+'/'+HPM();$('#hps').style.width=Math.max(0,PL.hp)/HPM()*100+'%'}};
 setInterval(()=>PM.cls(),250);
 $('#br').onpointerdown=()=>{P.run=!P.run;$('#br').classList.toggle('on',P.run);beep(400,.05)};
 $('#bp').onpointerdown=()=>{P.pr=!P.pr;if(P.pr){P.cr=false;$('#bc').classList.remove('on')}$('#bp').classList.toggle('on',P.pr);beep(260,.05)};
@@ -4175,8 +4175,8 @@ pad.addEventListener('pointerup',up);pad.addEventListener('pointercancel',up);
 
 // ---- itens: cura, granada, mochila
 let MED=5,GR=2,gcd=0,healing=0;window.__inv={med:n=>{MED+=n},gr:n=>{GR+=n}};
-const heal=()=>{if(mode!='game'||G.dead||healing)return;if(MED<=0)return ICE.deny('Sem kits');if(PL.hp>=100)return ICE.deny('Vida cheia');healing=1;ICE.toast('Curando...','#58ff9a');beep(500,.05);
- setTimeout(()=>{healing=0;if(G.dead)return;PL.hp=Math.min(100,PL.hp+50);MED--;beep(700,.08);ICE.toast('+50 HP','#58ff9a')},1800)};
+const heal=()=>{if(mode!='game'||G.dead||healing)return;if(MED<=0)return ICE.deny('Sem kits');if(PL.hp>=HPM())return ICE.deny('Vida cheia');healing=1;ICE.toast('Curando...','#58ff9a');beep(500,.05);
+ setTimeout(()=>{healing=0;if(G.dead)return;PL.hp=Math.min(HPM(),PL.hp+50);MED--;beep(700,.08);ICE.toast('+50 HP','#58ff9a')},1800)};
 const gren=()=>{if(mode!='game'||G.dead||gcd)return;if(GR<=0)return ICE.deny('Sem granadas');GR--;gcd=1;setTimeout(()=>gcd=0,800);
  const d=new T.Vector3();cam.getWorldDirection(d);const x0=P.x,z0=P.z,tx=x0+d.x*13,tz=z0+d.z*13,m=new T.Mesh(new T.SphereGeometry(.22,8,6),new T.MeshBasicMaterial({color:0x222222})),t0=performance.now();sc.add(m);beep(200,.06);
  const iv=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/1100);m.position.set(x0+(tx-x0)*k,1.5+12*k*(1-k)-1.3*k,z0+(tz-z0)*k);
@@ -4229,8 +4229,8 @@ const tick=()=>{if(mode!='game')return;
  if(++pt%20==0){ping=Math.max(8,Math.min(60,ping+((Math.random()*8-4)|0)));$('#png').textContent=ping}
  {const nq={br:4,cs:3}[S.gm]||1;sq.querySelectorAll('div').forEach((d,i)=>d.style.display=i<nq?'':'none')}
  sq.querySelector('.nm')&&sq.querySelectorAll('.nm').forEach((n,i)=>{n.textContent=i?'VIOXAR_0'+(i+1):($('#pn').textContent||'VIOXAR_01')});
- sq.querySelector('s').style.width=Math.max(0,PL.hp)+'%';
- const hp=Math.ceil(Math.max(0,PL.hp)*2);$('#hpv').textContent=hp+'/200';$('#hps2').style.width=hp/2+'%';
+ sq.querySelector('s').style.width=Math.max(0,PL.hp)/HPM()*100+'%';
+ const hp=Math.ceil(Math.max(0,PL.hp)*200/HPM());$('#hpv').textContent=hp+'/200';$('#hps2').style.width=hp/2+'%';
  window.__ep=Math.max(0,Math.min(200,(window.__ep??200)+(P.run?-1.2:.5)));$('#epn').textContent=Math.round(window.__ep)+'/200';$('#eps').style.width=window.__ep/2+'%';
  if(!WLD.w()){$('#wa').textContent='∞';$('#wm').textContent='';$('#wr').textContent='Punho'}
  $('#wbar').style.width=(AM.max?AM.n/AM.max*100:100)+'%';if(mode=='game')WLD.ui();$('#bmn').textContent=MED;$('#bnn').textContent=GR};
@@ -8191,6 +8191,95 @@ if(V&&!V._pfo){V._pfo=V.profile;
   if(t&&t.closest&&t.closest('button.fb')){open(id,hint);return}
   showPop(id,hint)}}
 }catch(e){console.error('VXPF',e)}})();
+</script>
+
+<style id="vx-guild-css">
+#vxg{position:fixed;inset:0;z-index:10150;display:flex;background:radial-gradient(120% 90% at 70% 0,#4a1f8f 0,#1b0b3a 55%,#0b0420);color:#fff;font-family:Teko,system-ui,sans-serif;touch-action:pan-y;user-select:none}
+#vxg[hidden]{display:none}
+#vxg *{box-sizing:border-box}
+#vxg .nv{width:min(30vw,190px);background:rgba(10,4,28,.75);display:flex;flex-direction:column;padding-top:max(10px,env(safe-area-inset-top))}
+#vxg .nv button{background:0;text-align:left;padding:10px 14px;font:600 clamp(16px,3.4vh,24px) Teko,sans-serif;letter-spacing:.5px;border-left:4px solid transparent;color:#d9c8ff;position:relative}
+#vxg .nv button.on{background:linear-gradient(90deg,#ffc233,#f59e0b);color:#1b0b3a;border-color:#fff}
+#vxg .nv i{position:absolute;right:8px;top:12px;background:#ff3b4e;border-radius:9px;font:700 12px sans-serif;padding:1px 6px;font-style:normal;color:#fff}
+#vxg .mn{flex:1;min-width:0;overflow:auto;padding:max(12px,env(safe-area-inset-top)) 14px 14px;position:relative}
+#vxg h2{margin:0 0 8px;font:700 clamp(24px,5vh,38px) Teko,sans-serif;letter-spacing:1px}
+#vxg .x{position:absolute;right:12px;top:max(8px,env(safe-area-inset-top));width:40px;height:40px;background:rgba(0,0,0,.4);border-radius:8px;font-size:22px}
+#vxg .cd{background:rgba(20,8,48,.72);border:1px solid rgba(255,194,51,.25);border-radius:6px;padding:12px;margin-bottom:10px;backdrop-filter:blur(4px)}
+#vxg .hero{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+#vxg .emb{width:clamp(90px,22vh,160px);filter:drop-shadow(0 0 14px #ffb300aa);animation:vxgf 3.2s ease-in-out infinite}
+@keyframes vxgf{50%{transform:translateY(-6px);filter:drop-shadow(0 0 24px #ffd24d)}}
+#vxg .bar{height:12px;background:#000;border-radius:3px;overflow:hidden;margin:4px 0}
+#vxg .bar b{display:block;height:100%;background:linear-gradient(90deg,#ff9d00,#ffe14d);box-shadow:0 0 10px #ffc233;transition:width .6s}
+#vxg .row{display:flex;align-items:center;gap:10px;padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.08)}
+#vxg .row .nm{flex:1;min-width:0;font:600 22px Teko,sans-serif}
+#vxg .row small{display:block;font:12px system-ui;opacity:.75}
+#vxg .on{color:#3dff7a}
+#vxg .tg{background:#ffc233;color:#1b0b3a;border-radius:3px;padding:0 7px;font:700 14px Teko,sans-serif;margin-left:6px}
+#vxg .bt{background:linear-gradient(#ffd24d,#f59e0b);color:#1b0b3a;padding:7px 14px;border-radius:4px;font:700 18px Teko,sans-serif;box-shadow:0 0 12px #f59e0b66}
+#vxg .bt.g{background:rgba(255,255,255,.14);color:#fff;box-shadow:none}#vxg .bt.r{background:#c1121f;color:#fff;box-shadow:none}
+#vxg .bt:active{transform:scale(.95)}
+#vxg input,#vxg select,#vxg textarea{width:100%;background:rgba(0,0,0,.45);border:1px solid rgba(255,194,51,.35);color:#fff;border-radius:4px;padding:8px;font:16px system-ui;margin:3px 0 8px;user-select:text}
+#vxg .gr{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+#vxg .em{width:54px;padding:4px;border:2px solid transparent;border-radius:6px;background:rgba(0,0,0,.3)}#vxg .em.s{border-color:#ffc233}
+#vxg .ch{height:min(48vh,360px);overflow:auto;display:flex;flex-direction:column;gap:6px;user-select:text}
+#vxg .ms{background:rgba(255,255,255,.08);border-radius:6px;padding:5px 9px;font:15px system-ui;word-break:break-word}#vxg .ms b{font:600 18px Teko,sans-serif;color:#ffd24d}#vxg .ms time{opacity:.55;font-size:11px;margin-left:6px}
+#vxg .tt{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#000c;padding:8px 16px;border-radius:6px;font:16px system-ui;z-index:2}
+@media(max-width:640px){#vxg .nv{width:96px}#vxg .nv button{padding:9px 8px}}
+</style>
+<script id="vx-guild">
+/* ===== GUILDAS VIOXAR ROYALE (cliente) — só exibe e pede; o servidor decide tudo ===== */
+;(()=>{try{
+const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const GUILD_API='https://vioxar-guilda.maiconronalde37.workers.dev'; /* ex.: https://vioxar-guilda.SEUNOME.workers.dev */
+const base=()=>String(window.VXG_API||GUILD_API).replace(/\/+$/,'');
+const ROLE={leader:'Líder',vice:'Vice-líder',officer:'Oficial',member:'Membro'},RK={leader:4,vice:3,officer:2,member:1};
+const COL=[['#ffd24d','#c1121f'],['#7dd3fc','#1d4ed8'],['#86efac','#15803d'],['#f0abfc','#7e22ce'],['#fdba74','#c2410c'],['#fca5a5','#7f1d1d'],['#e5e7eb','#374151'],['#fde047','#a16207']];
+const emb=(i,cls)=>{const[a,b]=COL[i|0]||COL[0];return`<svg class="${cls||'em'}" viewBox="0 0 64 64"><defs><linearGradient id="g${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><path d="M10 50 6 18l14 12 12-20 12 20 14-12-4 32z" fill="url(#g${i})" stroke="#12061f" stroke-width="2.5" stroke-linejoin="round"/><path d="M12 52h40v6H12z" fill="#2a0d45" stroke="#ffd24d" stroke-width="1.5"/><circle cx="32" cy="38" r="4" fill="#ff3b4e"/></svg>`};
+const online=()=>!!(window.VXCLOUD&&VXCLOUD.active()&&VXCLOUD.uid());
+const idn=()=>({nick:(typeof S!=='undefined'&&(S.cn||S.name))||'Jogador',pid:(typeof S!=='undefined'&&S.id)|0,lv:window.VXAVB&&VXAVB.lv?(()=>{try{return +VXAVB.lv()|0}catch(e){return 0}})():0});
+async function api(r,b){if(!online())throw Error('Entre na sua conta online para usar guildas.');
+ let res,j;try{res=await fetch(base()+'/guild/'+r,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+await VXCLOUD.getToken()},body:JSON.stringify({...idn(),...b})});j=await res.json()}catch(e){throw Error('Sem conexão com o servidor.')}
+ if(!res.ok)throw Error(j.message||'Erro no servidor.');return j}
+let box,tab='home',G=null,role='',res=[],since=0,msgs=[],sel=0,timer;
+const toast=m=>{try{ICE.toast(m,'#ffc233')}catch(e){const t=document.createElement('div');t.className='tt';t.textContent=m;box.appendChild(t);setTimeout(()=>t.remove(),2200)}};
+const act=async(r,b,ok)=>{try{const j=await api(r,b);if(j.guild!==undefined){G=j.guild;role=j.role||role}if(ok)toast(ok);return j}catch(e){toast(e.message)}};
+async function load(){try{const j=await api('me',{});G=j.guild;role=j.role||''}catch(e){G=null;box.querySelector('.mn').innerHTML='<h2>GUILDA</h2><div class="cd">'+esc(e.message)+'</div><button class="x" data-a="close">✕</button>';return}draw()}
+function nav(){const rq=G&&RK[role]>=2&&G.reqs?G.reqs.length:0;
+ const t=G?[['home','INÍCIO'],['mem','MEMBROS'],['chat','CHAT'],['req','SOLICITAÇÕES'+(rq?'<i>'+rq+'</i>':'')],['find','PROCURAR']]:[['find','PROCURAR'],['new','CRIAR GUILDA']];
+ return t.map(([k,l])=>`<button data-a="tab" data-t="${k}" class="${tab==k?'on':''}">${l}</button>`).join('')}
+function body(){
+ if(!G&&tab!='new')tab='find';if(G&&(tab=='new'))tab='home';
+ if(tab=='home'){const p=Math.min(100,G.xp/G.need*100);return`<h2>${esc(G.name)} <span class="tg">${esc(G.tag)}</span></h2><div class="cd hero">${emb(G.emblem,'emb')}<div style="flex:1;min-width:200px"><div>ID da Guilda: <b>${esc(G.id)}</b></div><div style="opacity:.85">${esc(G.desc||'Juntos somos mais fortes!')}</div><div style="font:700 34px Teko">Nv.${G.lv} <small style="font:14px system-ui;opacity:.8">${G.xp} / ${G.need} XP</small></div><div class="bar"><b style="width:${p}%"></b></div><div>Membros ${G.count}/${G.max} · ${esc(G.region)} · ${G.open?'Aberta':'Privada'} · Nível mín. ${G.minLv}</div></div></div><div class="cd">XP da guilda vem de partidas válidas dos integrantes (creditado pelo servidor). Torneios, histórico e recompensas chegam nas próximas etapas.</div><button class="bt r" data-a="leave">SAIR DA GUILDA</button>`}
+ if(tab=='mem'){const on=G.members.filter(m=>m.on).length;return`<h2>MEMBROS <small style="font:16px system-ui">online ${on} · total ${G.count}/${G.max}</small></h2><div class="cd">${G.members.map(m=>{const me=m.u==VXCLOUD.uid(),hi=RK[role]>RK[m.role];
+  return`<div class="row"><div class="nm">${esc(m.n)}${m.role!='member'?'<span class="tg">'+ROLE[m.role]+'</span>':''}<small class="${m.on?'on':''}">${m.on?'Online':'Offline'}${m.pid?' · ID '+m.pid:''}</small></div>${!me&&hi?`${RK[role]>=3?`<button class="bt g" data-a="up" data-u="${m.u}" data-r="${m.role}">▲</button><button class="bt g" data-a="dn" data-u="${m.u}" data-r="${m.role}">▼</button>`:''}${RK[role]>=2?`<button class="bt r" data-a="kick" data-u="${m.u}">Expulsar</button>`:''}${role=='leader'?`<button class="bt g" data-a="tr" data-u="${m.u}">Líder</button>`:''}`:''}</div>`}).join('')}</div>`}
+ if(tab=='chat')return`<h2>CHAT DA GUILDA</h2><div class="cd"><div class="ch" id="vxc"></div><div style="display:flex;gap:6px;margin-top:8px"><input id="vxi" maxlength="200" placeholder="Mensagem…" style="margin:0"><button class="bt" data-a="send">ENVIAR</button></div></div>`;
+ if(tab=='req'){const r=G.reqs||[];return`<h2>SOLICITAÇÕES</h2><div class="cd">${RK[role]<2?'Somente oficiais podem decidir.':r.length?r.map(x=>`<div class="row"><div class="nm">${esc(x.n)}<small>ID ${x.pid||'?'}</small></div><button class="bt" data-a="acc" data-u="${x.u}">Aceitar</button><button class="bt g" data-a="dec" data-u="${x.u}">Recusar</button></div>`).join(''):'Nenhuma solicitação.'}</div>`}
+ if(tab=='find')return`<h2>PROCURAR GUILDAS</h2><div style="display:flex;gap:6px"><input id="vxq" placeholder="Nome, sigla ou ID" style="margin:0"><button class="bt" data-a="srch">🔍</button></div><div class="cd" style="margin-top:8px">${res.length?res.map(g=>`<div class="row">${emb(g.emblem)}<div class="nm">${esc(g.name)} <span class="tg">${esc(g.tag)}</span><small>ID ${g.id} · Nv.${g.lv} · ${g.count}/${g.max} · ${esc(g.region)} · ${g.open?'Aberta':'Privada'} · mín. ${g.minLv}</small></div>${G?'':`<button class="bt" data-a="join" data-id="${g.id}">${g.open?'ENTRAR':'PEDIR'}</button>`}</div>`).join(''):'Busque para listar guildas reais.'}</div>`;
+ if(tab=='new')return`<h2>CRIAR GUILDA</h2><div class="cd">Nome<input id="nn" maxlength="20">Sigla (2-4)<input id="nt" maxlength="4" style="text-transform:uppercase">Descrição<textarea id="nd" maxlength="120" rows="2"></textarea>Emblema<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">${COL.map((c,i)=>`<span data-a="emb" data-i="${i}">${emb(i,'em'+(i==sel?' s':''))}</span>`).join('')}</div>Região<select id="nr"><option>BRASIL</option><option>AMÉRICAS</option><option>EUROPA</option><option>GLOBAL</option></select>Tipo<select id="no"><option value="1">Aberta</option><option value="0">Privada (por solicitação)</option></select>Nível mínimo de entrada<input id="nl" type="number" min="0" max="100" value="0"><button class="bt" data-a="mk">CRIAR</button></div>`}
+function draw(){const m=box.querySelector('.mn'),keep=m.scrollTop;box.querySelector('.nv').innerHTML=nav();m.innerHTML=body()+'<button class="x" data-a="close">✕</button>';m.scrollTop=keep;if(tab=='chat')paintChat()}
+function paintChat(){const c=$('#vxc');if(!c)return;c.innerHTML=msgs.map(m=>`<div class="ms"><b>${esc(m.n)}</b>${m.role!='member'?'<span class="tg">'+ROLE[m.role]+'</span>':''}<time>${new Date(m.t).toTimeString().slice(0,5)}</time><br>${esc(m.text)}${RK[role]>=2?` <a data-a="del" data-id="${m.id}" style="opacity:.5">🗑</a>`:''}</div>`).join('');c.scrollTop=1e9}
+async function poll(){if(box.hidden||!G)return;try{const j=await api('chat.get',{since:0});msgs=j.msgs;G.members=j.members;if(tab=='chat')paintChat();else if(tab=='mem')draw()}catch(e){}if(RK[role]>=2&&tab!='chat'){try{const j=await api('me',{});G=j.guild;if(tab=='req'||tab=='home')draw()}catch(e){}}}
+const A={
+ close(){box.hidden=true;clearInterval(timer)},tab(e){tab=e.dataset.t;draw();if(tab=='chat')poll()},
+ async srch(){const j=await act('search',{q:$('#vxq').value});if(j){res=j.guilds;draw()}},
+ async join(e){const j=await act('join',{id:e.dataset.id});if(!j)return;if(j.joined){toast('Você entrou na guilda!');await load();tab='home';draw()}else toast('Solicitação enviada!')},
+ emb(e){sel=+e.dataset.i;const v=[...box.querySelectorAll('input,select,textarea')].map(x=>x.value);draw();[...box.querySelectorAll('input,select,textarea')].forEach((x,i)=>x.value=v[i])},
+ async mk(){const j=await act('create',{name:$('#nn').value,tag:$('#nt').value,desc:$('#nd').value,emblem:sel,region:$('#nr').value,open:$('#no').value=='1',minLv:+$('#nl').value});if(j&&j.guild){tab='home';toast('Guilda criada! ID '+G.id);draw()}},
+ async leave(){if(confirm('Sair da guilda?')){const j=await act('leave',{});if(j&&j.ok){G=null;tab='find';draw()}}},
+ async kick(e){if(confirm('Expulsar este jogador?')){await act('kick',{target:e.dataset.u});draw()}},
+ async up(e){const o=['member','officer','vice'],i=o.indexOf(e.dataset.r);await act('role',{target:e.dataset.u,role:o[Math.min(2,i+1)]});draw()},
+ async dn(e){const o=['member','officer','vice'],i=o.indexOf(e.dataset.r);await act('role',{target:e.dataset.u,role:o[Math.max(0,i-1)]});draw()},
+ async tr(e){if(confirm('Transferir a liderança?')){await act('transfer',{target:e.dataset.u});await load()}},
+ async acc(e){await act('accept',{target:e.dataset.u});draw()},async dec(e){await act('decline',{target:e.dataset.u});draw()},
+ async send(){const i=$('#vxi');if(!i.value.trim())return;const t=i.value;i.value='';await act('chat.send',{text:t});poll()},
+ async del(e){await act('chat.del',{id:e.dataset.id});poll()}};
+function open(){if(!box){box=document.createElement('div');box.id='vxg';box.innerHTML='<div class="nv"></div><div class="mn"></div>';document.body.appendChild(box);
+  box.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(el&&A[el.dataset.a]){e.stopPropagation();A[el.dataset.a](el)}});
+  box.addEventListener('keydown',e=>{if(e.key=='Enter'){if(e.target.id=='vxi')A.send();if(e.target.id=='vxq')A.srch()}})}
+ box.hidden=false;try{beep(660,.05)}catch(e){}box.querySelector('.mn').innerHTML='<h2>GUILDA</h2>Carregando…';load();clearInterval(timer);timer=setInterval(poll,4000)}
+const mount=()=>{const rt=document.querySelector('#lobby .rt');if(!rt||rt.querySelector('[data-x=guilda]'))return;const b=document.createElement('button');b.dataset.guild='1';b.title='Guilda';b.innerHTML='<i class="px px-shield"></i>';b.onclick=e=>{e.stopPropagation();open()};rt.appendChild(b)};
+mount();window.VXGUILD={open};
+}catch(e){console.error('VXGUILD',e)}})();
 </script>
 
 </body></html>
