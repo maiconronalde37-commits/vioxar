@@ -1559,12 +1559,12 @@ GR.snCss=()=>{if(document.getElementById('snvcss'))return;const st=document.crea
 @keyframes snshake{0%,100%{transform:none}20%{transform:translateX(-10px) rotate(-3deg)}40%{transform:translateX(10px) rotate(3deg)}60%{transform:translateX(-7px)}80%{transform:translateX(7px)}}
 @keyframes snpulse{50%{box-shadow:0 5px 0 #8a4a00,0 0 40px rgba(255,210,70,1)}}
 @keyframes snfl{0%{opacity:.75}100%{opacity:0}}`;document.head.appendChild(st)};
-GR.snShow=()=>{try{const r=S.snr;if(!r||GR.snOn)return;
+GR.snShow=()=>{try{const r=S.snr;if(!r||GR.snOn||!GR.ibDone)return;
  if(typeof G!='undefined'&&G.on){setTimeout(GR.snShow,3000);return}
  GR.snOn=1;GR.snCss();const sn=r.s||SEASON,$s=q=>v.querySelector(q),W=ms=>new Promise(o=>setTimeout(o,ms));
  const v=document.createElement('div');v.id='snv';
  const rk=i=>`<div class="snb" style="--c:${GR_COL[i]}">${GR.badge(i)}<b>${GR_N[i].toUpperCase()}</b></div>`;
- v.innerHTML=`<div class="snflash"></div><div class="sn1">NOVA TEMPORADA</div><div class="sn2">TEMPORADA ${sn}</div><div class="sn3">SUA PATENTE DA TEMPORADA ANTERIOR</div><div class="snst">${rk(r.fi)}</div><div class="snar"></div><div class="snmd"></div><button id="snbt">INICIAR TEMPORADA</button>`;
+ v.innerHTML=`<div class="snflash"></div><div class="sn1">NOVA TEMPORADA</div><div class="sn2">TEMPORADA ${sn}</div><div class="sn3">SUA PATENTE DA TEMPORADA ANTERIOR</div><div class="snst">${rk(r.fi)}</div><div class="sn4" style="max-width:420px;font:600 13px/1.35 system-ui,sans-serif;opacity:.9">Todas as patentes desceram 2 níveis. Suba de novo, chegue ao MESTRE e ganhe mais uma MEDALHA DE MESTRE!</div><div class="snar"></div><div class="snmd"></div><button id="snbt">INICIAR TEMPORADA</button>`;
  document.body.appendChild(v);try{beep(520,.1)}catch(e){}
  const st=$s('.snst'),ar=$s('.snar'),bt=$s('#snbt'),t3=$s('.sn3'),md=$s('.snmd'),fl=$s('.snflash');
  const flash=()=>{fl.classList.remove('on');void fl.offsetWidth;fl.classList.add('on')};
@@ -1580,7 +1580,7 @@ GR.snShow=()=>{try{const r=S.snr;if(!r||GR.snOn)return;
   if(r.m>0&&r.fi>=5)md.innerHTML=GR.medal(r.m,0,false);
   bt.textContent='JOGAR';bt.disabled=false;bt.onclick=close;try{beep(880,.1)}catch(e){}};
  }catch(e){console.warn('temporada tela',e);GR.snOn=0;S.snr=null}};
-setTimeout(GR.snShow,3500);
+/* a tela de temporada abre quando o jogador aperta INICIAR JOGO (GR.ibDone) */
 {const st=document.createElement('style');st.textContent=`
 .grk{display:flex;flex-direction:column;align-items:center;gap:4px;font-family:var(--f)}
 .grk .grn{font:700 24px var(--f);letter-spacing:2px;color:#fff;text-shadow:0 2px 4px #000}
@@ -3536,7 +3536,7 @@ const XMR=(el,ms)=>{const bar=el.querySelector('.xbar i'),pc=el.querySelector('.
  const go=n=>[1,2,3].forEach(i=>$('#l'+i).classList.toggle('on',i==n)),T0=2600,D=5200;
  setTimeout(()=>{go(1);XMR($('#l1'),1900)},60);setTimeout(()=>go(0),2000);setTimeout(()=>go(2),T0-100);setTimeout(()=>go(3),T0+D+400);
  const tk=n=>{const p=Math.min(1,Math.max(0,(n-T0)/D));$('#lf').style.width=(Math.min(1,p+.05*Math.sin(p*14)*(1-p))*100)+'%';$('#lt').textContent='CARREGANDO'+'.'.repeat(1+(n/350|0)%3);$('#lp').textContent=Math.round(p*100)+'%';if(p<1||n<T0)requestAnimationFrame(()=>tk(performance.now()))};tk(performance.now());
- $('#ib').onclick=()=>{beep(700,.12);L.style.opacity=0;setTimeout(()=>L.hidden=true,500)}})();
+ $('#ib').onclick=()=>{beep(700,.12);L.style.opacity=0;setTimeout(()=>L.hidden=true,500);GR.ibDone=1;setTimeout(()=>{try{GR.snShow()}catch(e){}},900)}})();
 
 // ---------- início de partida: busca → espera → ilha de pré-partida → avião ----------
 const AM={n:30,max:30,rl:0,can:()=>AM.n>0&&!AM.rl,
