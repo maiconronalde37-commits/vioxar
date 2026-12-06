@@ -8223,7 +8223,7 @@ if(V&&!V._pfo){V._pfo=V.profile;
 #vxg .em{width:54px;padding:4px;border:2px solid transparent;border-radius:6px;background:rgba(0,0,0,.3)}#vxg .em.s{border-color:#ffc233}
 #vxg .ch{height:min(48vh,360px);overflow:auto;display:flex;flex-direction:column;gap:6px;user-select:text}
 #vxg .ms{background:rgba(255,255,255,.08);border-radius:6px;padding:5px 9px;font:15px system-ui;word-break:break-word}#vxg .ms b{font:600 18px Teko,sans-serif;color:#ffd24d}#vxg .ms time{opacity:.55;font-size:11px;margin-left:6px}
-#vxg .tt{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#000c;padding:8px 16px;border-radius:6px;font:16px system-ui;z-index:2}
+#vxg .tt{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#12061f;border:2px solid #ffc233;color:#fff;padding:10px 18px;border-radius:8px;font:600 17px system-ui;z-index:50;max-width:92vw;text-align:center;box-shadow:0 0 18px #000}
 @media(max-width:640px){#vxg .nv{width:96px}#vxg .nv button{padding:9px 8px}}
 </style>
 <script id="vx-guild">
@@ -8238,10 +8238,11 @@ const emb=(i,cls)=>{const[a,b]=COL[i|0]||COL[0];return`<svg class="${cls||'em'}"
 const online=()=>!!(window.VXCLOUD&&VXCLOUD.active()&&VXCLOUD.uid());
 const idn=()=>({nick:(typeof S!=='undefined'&&(S.cn||S.name))||'Jogador',pid:(typeof S!=='undefined'&&S.id)|0,lv:window.VXAVB&&VXAVB.lv?(()=>{try{return +VXAVB.lv()|0}catch(e){return 0}})():0});
 async function api(r,b){if(!online())throw Error('Entre na sua conta online para usar guildas.');
- let res,j;try{res=await fetch(base()+'/guild/'+r,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+await VXCLOUD.getToken()},body:JSON.stringify({...idn(),...b})});j=await res.json()}catch(e){throw Error('Sem conexão com o servidor.')}
- if(!res.ok)throw Error(j.message||'Erro no servidor.');return j}
+ let res,j;try{res=await fetch(base()+'/guild/'+r,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+await VXCLOUD.getToken()},body:JSON.stringify({...idn(),...b})})}catch(e){throw Error('Sem conexão com o servidor ('+(e&&e.message||'rede')+').')}
+ try{j=await res.json()}catch(e){throw Error('O servidor respondeu com erro '+res.status+'. Confira o deploy na Cloudflare.')}
+ if(!res.ok)throw Error(j.message||('Erro '+res.status+(j.error?' ('+j.error+')':'')));return j}
 let box,tab='home',G=null,role='',res=[],since=0,msgs=[],sel=0,timer;
-const toast=m=>{try{ICE.toast(m,'#ffc233')}catch(e){const t=document.createElement('div');t.className='tt';t.textContent=m;box.appendChild(t);setTimeout(()=>t.remove(),2200)}};
+const toast=m=>{if(!box)return;box.querySelectorAll('.tt').forEach(x=>x.remove());const t=document.createElement('div');t.className='tt';t.textContent=m;box.appendChild(t);setTimeout(()=>t.remove(),4500)};
 const act=async(r,b,ok)=>{try{const j=await api(r,b);if(j.guild!==undefined){G=j.guild;role=j.role||role}if(ok)toast(ok);return j}catch(e){toast(e.message)}};
 async function load(){try{const j=await api('me',{});G=j.guild;role=j.role||''}catch(e){G=null;box.querySelector('.mn').innerHTML='<h2>GUILDA</h2><div class="cd">'+esc(e.message)+'</div><button class="x" data-a="close">✕</button>';return}draw()}
 function nav(){const rq=G&&RK[role]>=2&&G.reqs?G.reqs.length:0;
@@ -8264,7 +8265,7 @@ const A={
  async srch(){const j=await act('search',{q:$('#vxq').value});if(j){res=j.guilds;draw()}},
  async join(e){const j=await act('join',{id:e.dataset.id});if(!j)return;if(j.joined){toast('Você entrou na guilda!');await load();tab='home';draw()}else toast('Solicitação enviada!')},
  emb(e){sel=+e.dataset.i;const v=[...box.querySelectorAll('input,select,textarea')].map(x=>x.value);draw();[...box.querySelectorAll('input,select,textarea')].forEach((x,i)=>x.value=v[i])},
- async mk(){const j=await act('create',{name:$('#nn').value,tag:$('#nt').value,desc:$('#nd').value,emblem:sel,region:$('#nr').value,open:$('#no').value=='1',minLv:+$('#nl').value});if(j&&j.guild){tab='home';toast('Guilda criada! ID '+G.id);draw()}},
+ async mk(){toast('Criando guilda…');const j=await act('create',{name:$('#nn').value,tag:$('#nt').value,desc:$('#nd').value,emblem:sel,region:$('#nr').value,open:$('#no').value=='1',minLv:+$('#nl').value});if(j&&j.guild){tab='home';toast('Guilda criada! ID '+G.id);draw()}},
  async leave(){if(confirm('Sair da guilda?')){const j=await act('leave',{});if(j&&j.ok){G=null;tab='find';draw()}}},
  async kick(e){if(confirm('Expulsar este jogador?')){await act('kick',{target:e.dataset.u});draw()}},
  async up(e){const o=['member','officer','vice'],i=o.indexOf(e.dataset.r);await act('role',{target:e.dataset.u,role:o[Math.min(2,i+1)]});draw()},
