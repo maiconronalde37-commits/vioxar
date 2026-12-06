@@ -4998,15 +4998,15 @@ const PASSES={
 const PASS_ID='riprop';/* passe ativo agora */
 const PN=()=>PASSES[PASS_ID].n;
 let rollNote='';/* aviso mostrado ao jogador quando o passe antigo é encerrado */
-const X=()=>{const x=S.xm=S.xm||{};x.own=x.own||{g_aurora:1};x.sk=x.sk||'';x.gn=x.gn||'g_aurora';x.xp|=0;x.cl=x.cl||{};x.vip|=0;x.gt=x.gt||[0,0,0];x.dl=x.dl||{l:'',s:0};x.mq=x.mq||{d:'',v:{},c:{}};if(x.snow==null)x.snow=1;if(x.ps!==PASS_ID)rollPass(x);return x};
+const X=()=>{const x=S.xm=S.xm||{};x.own=x.own||{g_aurora:1};x.sk=x.sk||'';x.gn=x.gn||'g_aurora';x.xp|=0;x.cl=x.cl||{};x.vip|=0;x.cf|=0;x.ce|=0;x.gt=x.gt||[0,0,0];x.dl=x.dl||{l:'',s:0};x.mq=x.mq||{d:'',v:{},c:{}};if(x.snow==null)x.snow=1;if(x.ps!==PASS_ID)rollPass(x);return x};
 const sync=()=>{try{save()}catch(e){}try{refresh()}catch(e){}try{cash()}catch(e){}try{window.VXCLOUD&&VXCLOUD.active()&&VXCLOUD.flush()}catch(e){}};
 const tz=document.createElement('div');tz.id='xzt';document.body.appendChild(tz);let tto;
 const toast=m=>{tz.textContent=m;tz.classList.add('on');clearTimeout(tto);tto=setTimeout(()=>tz.classList.remove('on'),2600)};
 const bp=(f,d)=>{try{beep(f,d)}catch(e){}};
-const XP_LV=100,MAXLV=100,ELITE_COST=500;/* XP por nível, nível máximo do Passe, preço do Passe Elite (💎) */
-const lv=()=>Math.min(MAXLV,Math.floor(X().xp/XP_LV)+1);
-const addXp=n=>{const a=lv();X().xp+=n;if(lv()>a)toast(PASSES[PASS_ID].em+' '+PN()+': nível '+lv()+'!')};
-window.VXPASS={lv:()=>lv(),max:MAXLV,elite:()=>!!X().vip,
+const XP_LV=100,MAXLV=100,ELITE_COST=500,XP_CAP=2e9;/* XP por nível, último nível "desenhado à mão" do Passe (1-100), preço do Passe Elite (💎), teto de segurança do XP. O Passe NÃO tem nível máximo: depois do MAXLV os níveis continuam para sempre (veja infTier). */
+const lv=()=>Math.floor(X().xp/XP_LV)+1;/* sem limite de nível */
+const addXp=n=>{const a=lv(),x=X();x.xp=Math.min(XP_CAP,x.xp+n);if(lv()>a)toast(PASSES[PASS_ID].em+' '+PN()+': nível '+lv()+'!')};
+window.VXPASS={lv:()=>lv(),max:Infinity,elite:()=>!!X().vip,
  /* emblemas do perfil: um por passe (os antigos ficam congelados no nível final, o atual segue subindo) */
  badges:()=>{const x=X(),o=x.old||{},out=[];Object.keys(PASSES).forEach(id=>{const p=PASSES[id];
   if(id==PASS_ID)out.push({id,t:p.n+(x.vip?' (Elite)':''),lv:lv(),e:!!x.vip});
@@ -5030,6 +5030,17 @@ const mkTiers=skin=>{const R2=[];for(let i=1;i<=MAXLV;i++){const k=Math.floor(i/
  if(i==50){f={c:3000};p={i:'g_crys',d:50}}
  if(i==MAXLV){f={c:5000,d:50};p={i:skin,d:100}}/* nível 100: skin do passe (Elite) */
  R2.push({f,p})}return R2};
+/* ---- NÍVEIS INFINITOS (acima do MAXLV) ----
+   Cada nível depois do 100 repete este padrão. Para mudar as recompensas, edite só infTier.
+   IMPORTANTE: o ganho de 💎 por nível precisa ficar BEM abaixo do preço do XP (hoje 8 💎/nível), senão dá para farmar diamante.
+   Hoje: ~2 💎 por nível (somando FREE + ELITE). */
+const infTier=i=>{const m=i%10==0;return{f:m?{d:5}:{c:1000},p:m?{d:10}:i%2?{d:1}:{c:1000}}};
+const tierOf=(T,i)=>i<=MAXLV?T[i-1]:infTier(i);
+/* Níveis acima do 100 não guardam uma chave por nível em x.cl (a conta iria crescer sem parar): guardam só a marca d'água.
+   x.cf = último nível infinito já resgatado na trilha FREE, x.ce = idem na ELITE. Resgatar um nível infinito resgata todos os anteriores da trilha. */
+const wmK=s=>s=='f'?'cf':'ce';
+const isGot=(x,k)=>{const i=+k.slice(1);return i>MAXLV?i<=(x[wmK(k[0])]|0):!!x.cl[k]};
+function claimInf(x,s,to){let c=0,d=0,n=0;for(let i=Math.max(MAXLV,x[wmK(s)]|0)+1;i<=to;i++){const r=infTier(i)[s];c+=r.c|0;d+=r.d|0;n++}if(n)x[wmK(s)]=to;return{c,d,n}}
 const PTIERS={};Object.keys(PASSES).forEach(id=>PTIERS[id]=mkTiers(PASSES[id].skin));
 const TIERS=PTIERS[PASS_ID];
 /* Troca de passe: roda sozinho para cada jogador na primeira vez que o jogo abre com um PASS_ID novo (também depois de baixar da nuvem).
@@ -5038,13 +5049,14 @@ function rollPass(x){
  const id=x.ps||'sakura',T2=PTIERS[id],had=(x.xp|0)>0||!!x.vip||Object.keys(x.cl||{}).length>0;
  x.own=x.own||{};x.cl=x.cl||{};
  if(had&&T2){
-  const L=Math.min(MAXLV,Math.floor((x.xp|0)/XP_LV)+1);let c=0,d=0,it=0;
+  const L=Math.floor((x.xp|0)/XP_LV)+1;let c=0,d=0,it=0;
   for(let i=1;i<=MAXLV;i++)for(const s of['f','p']){const k=s+i;if(x.cl[k]||L<i||(s=='p'&&!x.vip))continue;
    const r=s=='f'?T2[i-1].f:T2[i-1].p;c+=r.c|0;d+=r.d|0;if(r.i){x.own[r.i]=1;it++}}/* recompensa já ganha e ainda não resgatada: entrega agora */
+  for(const sd of['f','p']){if(sd=='p'&&!x.vip)continue;const q=claimInf(x,sd,L);c+=q.c;d+=q.d}/* níveis acima do 100 */
   S.coins=(S.coins|0)+c;S.dia=(S.dia|0)+d;
   x.old=x.old||{};x.old[id]={lv:L,e:x.vip?1:0};
   rollNote=(PASSES[id]?PASSES[id].n:'Passe antigo')+' encerrado! Você ficou no nível '+L+' e o emblema está no seu perfil.'+((c||d||it)?' O que faltava resgatar já foi para a sua conta.':'')}
- x.ps=PASS_ID;x.xp=0;x.cl={};x.vip=0;
+ x.ps=PASS_ID;x.xp=0;x.cl={};x.cf=0;x.ce=0;x.vip=0;
  try{save()}catch(e){}}
 const DAYS=[{c:500},{d:20},{c:1000,x:30},{d:40},{c:2000,x:20},{d:60,x:50},{i:'g_candy',d:100}];
 const dst=()=>{const d=X().dl,t=td();let s=d.l==t||d.l==yst()?d.s:0;if(s>=7&&d.l!=t)s=0;return{s,can:d.l!=t}};
@@ -5309,16 +5321,23 @@ safe(()=>{
 /* ---- hub ---- */
 const TABS=[['missions','📋 Missões'],['gifts','🎁 Presentes'],['daily','📅 Diárias'],['buyxp','💎 Comprar XP'],['pass','🎟 Passe'],['rank','🏆 Rank']];let tab='missions',armed='',armT=0;
 /* ---- COMPRAR XP COM DIAMANTES: 1 nível = XP_LV de XP. Para mudar preços/pacotes edite XPK (l = níveis, pr = 💎). ---- */
-const XPK=[{id:'x1',l:1,pr:10,ic:'⭐',n:'1 Nível'},{id:'x5',l:5,pr:45,ic:'🌟',n:'5 Níveis'},{id:'x10',l:10,pr:85,ic:'✨',n:'10 Níveis'},{id:'x25',l:25,pr:200,ic:'💫',n:'25 Níveis'}];
+const XPK=[{id:'x1',l:1,pr:10,ic:'⭐',n:'1 Nível'},{id:'x5',l:5,pr:45,ic:'🌟',n:'5 Níveis'},{id:'x10',l:10,pr:85,ic:'✨',n:'10 Níveis'},{id:'x25',l:25,pr:200,ic:'💫',n:'25 Níveis'},{id:'x50',l:50,pr:400,ic:'🔥',n:'50 Níveis'},{id:'x100',l:100,pr:800,ic:'🚀',n:'100 Níveis'}];
 const XPALL=8;/* 💎 por nível no pacote "Completar Passe" */
-const xpList=()=>{const rem=MAXLV-lv(),a=XPK.filter(p=>p.l<=rem);if(rem>=2)a.push({id:'all',l:rem,pr:Math.ceil(rem*XPALL),ic:'👑',n:'Completar Passe'});return a};
+const xpList=()=>{const rem=MAXLV-lv(),a=XPK.slice();if(rem>=2)a.push({id:'all',l:rem,pr:Math.ceil(rem*XPALL),ic:'👑',n:'Até o Nível '+MAXLV});return a};
+/* ---- compra PERSONALIZADA: o jogador digita quantos níveis quiser (1 nível = XP_LV de XP). Preço por nível igual ao dos pacotes: quanto mais, mais barato. ---- */
+let CX=10;/* quantidade digitada */
+const xpRate=n=>n>=25?8:n>=10?8.5:n>=5?9:10;
+const xpPrice=n=>{let p=Math.ceil(n*xpRate(n));if(n<25)p=Math.min(p,200);return p};/* nunca sai mais caro comprar 25 níveis do que 24 */
+const cxClamp=v=>Math.max(1,Math.min(100000,Math.floor(+v)||1));/* até 100.000 níveis por compra */
+const cxMax=()=>{let n=Math.min(100000,Math.floor((S.dia|0)/8));while(n>1&&xpPrice(n)>(S.dia|0))n--;return Math.max(1,n)};
+const cuTxt=n=>'+'+(n*XP_LV)+' XP · Nv '+lv()+' → '+(lv()+n);
 const itemCard=id=>{const it=ITEMS[id],x=X(),o=!!x.own[id],eq=(it.k=='sk'&&x.sk==id)||(it.k=='gn'&&x.gn==id)||(it.k=='dc'&&o),pr=it.p;
  return `<div class="xzc${eq?' eq':''}"><div class="xzi">${it.ic}</div><b>${it.n}</b><small>${it.r}${it.k=='gn'?' · cosmética no lobby':''}</small>${o?(it.k=='dc'?'<button class="xzb g" disabled>ATIVO ✓</button>':eq?'<button class="xzb g" disabled>EQUIPADO ✓</button>':`<button class="xzb" data-a="eq" data-i="${id}">EQUIPAR</button>`):`<button class="xzb" data-a="buy" data-i="${id}">${pr[0]=='c'?'🪙':'💎'} ${pr[1]}</button>`}</div>`};
 const V={
-  buyxp:()=>{const x=X(),L=lv(),have=S.dia|0,mx=L>=MAXLV,inL=x.xp%XP_LV;
-   const head='<p class="xzh2">Gaste diamantes para ganhar XP e subir de nível no '+PN()+'. Cada nível = '+XP_LV+' XP. Depois é só resgatar as recompensas na aba Passe.</p><div class="xzr"><div><b>'+PASSES[PASS_ID].em+' '+PN()+' · Nível '+L+(mx?' (MÁXIMO)':'')+'</b><br><small>'+(mx?'Você já completou todos os níveis!':inL+'/'+XP_LV+' XP para o nível '+(L+1))+'</small><div class="xbar"><i style="width:'+(mx?100:inL/XP_LV*100)+'%"></i></div></div><span>💎 '+have+'</span></div>';
-   if(mx)return head;
-   return head+'<h3>PACOTES DE XP</h3><div class="xzg">'+xpList().map(p=>`<div class="xzc${armed==p.id?' eq':''}"><div class="xzi">${p.ic}</div><b>${p.n}</b><small>+${p.l*XP_LV} XP · Nv ${L} → ${L+p.l}</small><button class="xzb${have<p.pr?' d':''}" data-a="bx" data-i="${p.id}">${armed==p.id?'CONFIRMAR ':''}💎 ${p.pr}</button></div>`).join('')+'</div><p class="xzh2" style="margin-top:8px">Toque uma vez para selecionar e outra para confirmar a compra.</p>'},
+  buyxp:()=>{const x=X(),L=lv(),have=S.dia|0,inL=x.xp%XP_LV,n=cxClamp(CX),cp=xpPrice(n);
+   const head='<p class="xzh2">Gaste diamantes para ganhar XP e subir de nível no '+PN()+'. Cada nível = '+XP_LV+' XP. O passe não tem limite de nível! Depois é só resgatar as recompensas na aba Passe.</p><div class="xzr"><div><b>'+PASSES[PASS_ID].em+' '+PN()+' · Nível '+L+'</b><br><small>'+inL+'/'+XP_LV+' XP para o nível '+(L+1)+'</small><div class="xbar"><i style="width:'+(inL/XP_LV*100)+'%"></i></div></div><span>💎 '+have+'</span></div>';
+   const cu=`<h3>QUANTIDADE PERSONALIZADA</h3><div class="xzr"><div><b>Quantos níveis você quer comprar?</b><br><small id="xcx">${cuTxt(n)}</small></div><input id="xcn" type="number" min="1" max="100000" step="1" inputmode="numeric" value="${n}" style="width:96px;font:700 18px var(--f);padding:3px 6px;background:#0b1430;color:#fff;border:1px solid #8a4dff;user-select:text;-webkit-user-select:text;touch-action:manipulation"><button class="xzb" data-a="bmx" style="min-width:64px">MÁX</button><button id="xcb" class="xzb${have<cp?' d':''}" data-a="bx" data-i="cu">${armed=='cu'?'CONFIRMAR ':''}💎 ${cp}</button></div>`;
+   return head+'<h3>PACOTES DE XP</h3><div class="xzg">'+xpList().map(p=>`<div class="xzc${armed==p.id?' eq':''}"><div class="xzi">${p.ic}</div><b>${p.n}</b><small>+${p.l*XP_LV} XP · Nv ${L} → ${L+p.l}</small><button class="xzb${have<p.pr?' d':''}" data-a="bx" data-i="${p.id}">${armed==p.id?'CONFIRMAR ':''}💎 ${p.pr}</button></div>`).join('')+'</div>'+cu+'<p class="xzh2" style="margin-top:8px">Toque uma vez para selecionar e outra para confirmar a compra.</p>'},
  gifts:()=>{const x=X(),n=Date.now();return '<p class="xzh2">Presentes grátis! Cada caixa reabre a cada 2 horas.</p><div class="xzg">'+x.gt.map((t,i)=>`<div class="xzc"><div class="xzi">🎁</div><b>Presente ${i+1}</b>${t>n?`<button class="xzb d" disabled>${mmss(t-n)}</button>`:`<button class="xzb" data-a="open" data-i="${i}">ABRIR</button>`}</div>`).join('')+'</div>'},
  missions:()=>{const q=mq();return '<p class="xzh2">Missões renovam todo dia. Complete e ganhe moedas, diamantes e XP do '+PN()+'.</p>'+MS.map(m=>{const v=q.v[m[0]]|0,ok=v>=m[2],cl=q.c[m[0]];return `<div class="xzr"><div><b>${m[1]}</b><br><small>${rtxt(m[3])}</small><div class="xbar"><i style="width:${v/m[2]*100}%"></i></div></div><span>${m[0]=='play'?Math.floor(v/60)+'/'+Math.floor(m[2]/60)+' min':v+'/'+m[2]}</span>${cl?'<button class="xzb g" disabled>FEITO ✓</button>':ok?`<button class="xzb" data-a="mc" data-i="${m[0]}">RESGATAR</button>`:'<button class="xzb d" disabled>EM ANDAMENTO</button>'}</div>`}).join('')},
  daily:()=>{const d=dst();return '<p class="xzh2">Entre todos os dias para ganhar recompensas. No 7º dia: Escopeta Bengala!</p><div class="xzg">'+DAYS.map((r,i)=>{const done=i<d.s,now=i==d.s&&d.can;return `<div class="xzc${now?' eq':''}"><b>Dia ${i+1}</b><div class="xzi">${r.i?'🍭':r.d?'💎':'🪙'}</div><small>${rtxt(r)}</small>${done?'<button class="xzb g" disabled>RESGATADO ✓</button>':now?'<button class="xzb" data-a="dc">RESGATAR</button>':'<button class="xzb d" disabled>'+(i==d.s?'AMANHÃ':'BLOQUEADO')+'</button>'}</div>`}).join('')+'</div>'},
@@ -5334,7 +5353,8 @@ const act={
  mc(k){const q=mq(),m=MS.find(a=>a[0]==k);if(!m||q.c[k]||(q.v[k]|0)<m[2])return;q.c[k]=1;give(m[3]);toast('Missão concluída! '+rtxt(m[3]));render();bp(880,.12)},
  dc(){const d=dst();if(!d.can)return;const r=DAYS[d.s];X().dl={l:td(),s:d.s+1};give(r);toast('📅 '+rtxt(r));render();bp(880,.12)},
  pc(k){const r=claimTier(k);if(!r)return;toast(r.i&&ITEMS[r.i].k=='sk'?PASSES[PASS_ID].em+' '+ITEMS[r.i].n+' desbloqueado! Equipe no Cofre (aba 🧥)':PASSES[PASS_ID].em+' '+rtxt(r));render();passRender();bp(880,.12)},
-  bx(id){const L=lv(),p=xpList().find(a=>a.id==id);if(!p||L>=MAXLV)return;
+  bmx(){CX=cxMax();armed='';render();bp(520,.04)},
+  bx(id){let p;if(id=='cu'){const n=cxClamp(CX);p={id:'cu',l:n,pr:xpPrice(n)}}else p=xpList().find(a=>a.id==id);if(!p)return;
    if((S.dia|0)<p.pr){armed='';toast('Saldo insuficiente 💎');render();return}
    if(armed!=id){armed=id;render();clearTimeout(armT);armT=setTimeout(()=>{armed='';if(!$('#xzh').hidden&&tab=='buyxp')render()},3500);bp(520,.04);return}
    armed='';if(!pay('d',p.pr)){toast('Saldo insuficiente 💎');return}
@@ -5342,6 +5362,7 @@ const act={
   vip(){const x=X();if(x.vip)return;if(!pay('d',ELITE_COST))return toast('Saldo insuficiente 💎');x.vip=1;sync();toast('Passe Elite desbloqueado! 🌟');render();passRender();bp(880,.12)}};
 safe(()=>{
  $('#xzh').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='xzx'){$('#xzh').hidden=true;bp(330,.05);return}if(b.dataset.t){if(b.dataset.t=='pass'){openPass();return}tab=b.dataset.t;render();bp(500,.04);return}if(b.dataset.a&&act[b.dataset.a])act[b.dataset.a](b.dataset.i)});
+ ['input','change'].forEach(ev=>$('#xzh').addEventListener(ev,e=>{if(e.target.id!='xcn')return;CX=cxClamp(e.target.value);armed='';if(ev=='change')e.target.value=CX;const pr=xpPrice(CX),bb=$('#xcb'),tt=$('#xcx');if(bb){bb.textContent='💎 '+pr;bb.classList.toggle('d',(S.dia|0)<pr)}if(tt)tt.textContent=cuTxt(CX)}));
  
  lobby.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-x]');if(!b)return;const m={pass:'pass',rank:'rank',crate:'gifts',camp:'missions'}[b.dataset.x];if(m){e.stopPropagation();e.preventDefault();openHub(m)}},true);
  $('#xzsn').onclick=()=>{const x=X();x.snow=x.snow?0:1;save();toast(x.snow?'Neve ligada ❄️':'Neve desligada');bp(500,.05)};
@@ -5365,7 +5386,7 @@ setInterval(()=>{safe(()=>{const c=cdTxt(),e=$('#xzcd');if(e)e.textContent='⏳ 
 safe(()=>{X();mq();inc('in');save();if(rollNote){toast(rollNote);rollNote=''}},'init');
 
 /* ======================= PASSE ATIVO (menu estilo Passe Elite): hoje o PASSE RIP-ROP =======================
-   - 100 níveis (MAXLV). Trilha de cima = FREE (grátis), trilha de baixo = ELITE (custa ELITE_COST 💎).
+   - 100 níveis desenhados à mão (MAXLV) + níveis INFINITOS depois deles (infTier). Trilha de cima = FREE (grátis), trilha de baixo = ELITE (custa ELITE_COST 💎).
    - No nível 100 da trilha ELITE o jogador ganha a skin do passe (CONJUNTO DRIP ROSA, sk_drip). A skin do passe antigo (Oni) continua com quem ganhou.
    - Passe novo: veja o bloco PASSES lá em cima (PASS_ID). */
 const RC={'Lendária':'#b066ff','Épica':'#3de0ff','Rara':'#ff4d5e','Mítica':'#ffc233'};
@@ -5376,28 +5397,30 @@ function rinfo(r){const it=r.i&&ITEMS[r.i];
  if(it)return{img:SKMOD[r.i]&&window[SKMOD[r.i]]?window[SKMOD[r.i]].thumb():'',ic:it.ic,q:'x1',nm:it.n+(r.d?' + 💎'+r.d:''),ds:(IDS[r.i]||'')+(r.d?' Vem junto com '+r.d+' diamantes.':''),rc:RC[it.r]||'#d9dfeb',soon:!!it.soon,extra:!!r.d};
  if(r.d)return{ic:'💎',q:'x'+r.d,nm:r.d+' Diamantes',ds:'Diamantes para comprar itens e melhorar o Passe.',rc:'#3de0ff',soon:0,extra:0};
  return{ic:'🪙',q:'x'+r.c,nm:r.c+' Moedas',ds:'Moedas para gastar na loja.',rc:'#d9dfeb',soon:0,extra:0}}
-function claimTier(k){const x=X(),i=+k.slice(1),t=TIERS[i-1];if(!t||x.cl[k]||lv()<i||(k[0]=='p'&&!x.vip))return null;x.cl[k]=1;const r=k[0]=='f'?t.f:t.p;give(r);return r}
+function claimTier(k){const x=X(),i=+k.slice(1),sd=k[0];if(!(i>=1)||lv()<i||(sd=='p'&&!x.vip)||isGot(x,k))return null;
+ if(i>MAXLV){const q=claimInf(x,sd,i);give(q);return q}/* nível infinito: resgata em bloco todos os anteriores ainda pendentes dessa trilha */
+ const t=TIERS[i-1];if(!t)return null;x.cl[k]=1;const r=sd=='f'?t.f:t.p;give(r);return r}
 function claimAll(){const x=X();let c=0,d=0,n=0,it=0;
  for(let i=1;i<=MAXLV;i++)for(const s of['f','p']){const k=s+i,t=TIERS[i-1];if(x.cl[k]||lv()<i||(s=='p'&&!x.vip))continue;x.cl[k]=1;const r=s=='f'?t.f:t.p;c+=r.c|0;d+=r.d|0;if(r.i){x.own[r.i]=1;it++}n++}
+ for(const sd of['f','p']){if(sd=='p'&&!x.vip)continue;const q=claimInf(x,sd,lv());c+=q.c;d+=q.d;n+=q.n}/* níveis acima do 100 */
  if(!n){toast('Nada para resgatar agora');return}
  S.coins=(S.coins|0)+c;S.dia=(S.dia|0)+d;sync();
  toast('🎟 Resgatado: '+[c&&'+'+c+' 🪙',d&&'+'+d+' 💎',it&&'🎁 '+it+(it>1?' itens':' item')].filter(Boolean).join(' · '));passRender();bp(880,.12)}
-let PS={k:'p1'};
+let PS={k:'p1'},PSTART=1;/* PSTART = primeiro nível desenhado na trilha (a trilha mostra até 400 colunas: do 1 ao L+10, ou só as últimas 400 se o nível for enorme) */
 const LK='<svg class="lk" viewBox="0 0 16 16"><path d="M4 7V5a4 4 0 0 1 8 0v2h1v8H3V7zm2 0h4V5a2 2 0 0 0-4 0z" fill="#fff"/></svg>';
 const emb=(id,c1,c2)=>`<svg class="emb" viewBox="0 0 80 64"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><path d="M26 14 6 8l6 14-10 2 12 10-6 6 20-2z" fill="url(#${id})" stroke="#10193a" stroke-width="1.5"/><path d="m54 14 20-6-6 14 10 2-12 10 6 6-20-2z" fill="url(#${id})" stroke="#10193a" stroke-width="1.5"/><path d="M40 4l14 8v18c0 12-7 20-14 26-7-6-14-14-14-26V12z" fill="url(#${id})" stroke="#10193a" stroke-width="2"/><path d="m40 16 4 10-4 10-4-10z" fill="#10193a"/></svg>`;
-function pcell(s,i){const t=TIERS[i-1],r=s=='f'?t.f:t.p,o=rinfo(r),k=s+i,x=X(),got=x.cl[k],lock=lv()<i||(s=='p'&&!x.vip),can=!got&&!lock;
+function pcell(s,i){const t=tierOf(TIERS,i),r=s=='f'?t.f:t.p,o=rinfo(r),k=s+i,x=X(),got=isGot(x,k),lock=lv()<i||(s=='p'&&!x.vip),can=!got&&!lock;
  return `<button type="button" class="xpc ${s=='f'?'f':'e'}${PS.k==k?' sel':''}${got?' got':''}${can?' can':''}" data-k="${k}" style="--rc:${o.rc}"><i class="q">${o.q}</i>${lock&&!got?LK:''}<span class="ic">${o.img?`<img src="${o.img}" alt="" style="height:calc(var(--u)*19);width:auto;margin-top:calc(var(--u)*-1)">`:o.ic}</span>${o.extra?'<em class="pl">+💎</em>':''}${o.soon?'<em class="sn">EM BREVE</em>':''}${got?'<em class="ck">✓</em>':''}<u class="rs"></u></button>`}
 function passRender(){const z=$('#xpz');if(!z||z.hidden)return;const x=X(),L=lv(),f=(x.xp%XP_LV)/XP_LV,sc=$('#xpsc'),keep=sc.scrollLeft;
- let h='';for(let i=1;i<=MAXLV;i++){const ms=i%10==0||i==MAXLV;let w=0;if(L>i)w=100;else if(L==i)w=50+50*Math.min(1,f*2);else if(L==i-1)w=50*Math.max(0,2*f-1);
-  if(L>=MAXLV&&i<=MAXLV)w=100;
+ const PEND=Math.max(MAXLV,L+10);PSTART=Math.max(1,PEND-399);let h='';for(let i=PSTART;i<=PEND;i++){const ms=i%10==0||i==MAXLV;let w=0;if(L>i)w=100;else if(L==i)w=50+50*Math.min(1,f*2);else if(L==i-1)w=50*Math.max(0,2*f-1);
   h+=`<div class="xpcol"><div class="xpn${i==L?' cur':''}${ms?' ms':''}">${ms?'★ ':''}${i}</div>${pcell('f',i)}${pcell('p',i)}<div class="xpg${L>=i?' on':''}${i==L?' cur':''}" style="--w:${w}%"><b></b></div></div>`}
  sc.innerHTML=h;sc.scrollLeft=keep;
  $('#xpat').textContent='Atual: '+L;$('#xpdy').textContent=Math.max(0,Math.ceil((PASSES[PASS_ID].end-Date.now())/864e5))+' dias';
  $('#xpco').textContent=S.coins|0;$('#xpdi').textContent=S.dia|0;
  const up=$('#xpup');up.disabled=!!x.vip;up.innerHTML=x.vip?'ELITE ATIVO ✓':'ATUALIZAR<small>💎 '+ELITE_COST+'</small>';
- let any=0;for(let i=1;i<=MAXLV&&!any;i++){if(lv()<i)break;if(!x.cl['f'+i]||(x.vip&&!x.cl['p'+i]))any=1}$('#xpall').hidden=!any;
+ let any=0;for(let i=1;i<=MAXLV&&!any;i++){if(lv()<i)break;if(!x.cl['f'+i]||(x.vip&&!x.cl['p'+i]))any=1}if(!any&&L>MAXLV&&((x.cf|0)<L||(x.vip&&(x.ce|0)<L)))any=1;$('#xpall').hidden=!any;
  /* painel de prévia */
- const s=PS.k[0],i=+PS.k.slice(1),t=TIERS[i-1],r=s=='f'?t.f:t.p,o=rinfo(r),got=x.cl[PS.k],lock=L<i||(s=='p'&&!x.vip),can=!got&&!lock;
+ const s=PS.k[0],i=+PS.k.slice(1),t=tierOf(TIERS,i),r=s=='f'?t.f:t.p,o=rinfo(r),got=isGot(x,PS.k),lock=L<i||(s=='p'&&!x.vip),can=!got&&!lock;
  $('#xpbn').style.background=`radial-gradient(ellipse at 50% 62%,${o.rc}99,transparent 62%),linear-gradient(90deg,#3a0d33,#8a2a62 55%,#3a0d33)`;
  const MD=r.i&&SKMOD[r.i]&&window[SKMOD[r.i]];if(o.img&&MD&&MD.preview){$('#xpbi').textContent='';stopPrev(SKMOD[r.i]);MD.preview($('#xpbn'))}else{stopPrev();$('#xpbi').textContent=o.ic}$('#xpbq').textContent=o.q+(o.extra?'  +💎':'');
  $('#xpnm').innerHTML=`<b>${o.ic}</b>${o.nm}`;$('#xpds').textContent=o.ds;
@@ -5407,8 +5430,9 @@ function passRender(){const z=$('#xpz');if(!z||z.hidden)return;const x=X(),L=lv(
  else if(can){cb.textContent='RESGATAR';cb.disabled=false}
  else{cb.disabled=true;cb.classList.add('d');cb.textContent=L<i?'NÍVEL '+i+' PARA LIBERAR':'🔒 PASSE ELITE'}}
 function openPass(){$('#xzh').hidden=true;const z=$('#xpz'),x=X(),L=lv();mq();inc('in');z.hidden=false;
- let k='p'+L;for(let i=1;i<=L;i++){if(!x.cl['f'+i]){k='f'+i;break}if(x.vip&&!x.cl['p'+i]){k='p'+i;break}}PS.k=k;
- passRender();const sc=$('#xpsc'),cols=sc.querySelectorAll('.xpcol'),n=+k.slice(1);sc.scrollLeft=Math.max(0,cols[Math.max(0,n-2)].offsetLeft-cols[0].offsetLeft);bp(660,.05)}
+ let k='p'+L;let hit=0;for(let i=1;i<=Math.min(L,MAXLV)&&!hit;i++){if(!x.cl['f'+i]){k='f'+i;hit=1}else if(x.vip&&!x.cl['p'+i]){k='p'+i;hit=1}}
+ if(!hit&&L>MAXLV){if((x.cf|0)<L)k='f'+L;else if(x.vip&&(x.ce|0)<L)k='p'+L}PS.k=k;
+ passRender();const sc=$('#xpsc'),cols=sc.querySelectorAll('.xpcol'),n=+k.slice(1);sc.scrollLeft=Math.max(0,cols[Math.max(0,Math.min(cols.length-1,n-PSTART-1))].offsetLeft-cols[0].offsetLeft);bp(660,.05)}
 function closePass(){$('#xpz').hidden=true;stopPrev();$('#xpmd').hidden=true;bp(330,.05)}
 function askElite(){if(X().vip)return;$('#xpmt').innerHTML='Desbloquear o <b>PASSE ELITE</b>?<br><small>Custo: 💎 '+ELITE_COST+' · Você tem: 💎 '+(S.dia|0)+'</small>';$('#xpmd').hidden=false;bp(600,.05)}
 safe(()=>{
@@ -5475,13 +5499,13 @@ safe(()=>{
  const z=$('#xpz'),sc=$('#xpsc');
  const toMis=()=>{closePass();openHub('missions')};
  $('#xpx').onclick=closePass;$('#xpms').onclick=toMis;$('#xpmore').onclick=toMis;$('#xpall').onclick=claimAll;$('#xpup').onclick=askElite;
- $('#xpqm').onclick=()=>toast('Passe Elite: desbloqueie a trilha de baixo por 💎 '+ELITE_COST+'. No nível '+MAXLV+' você ganha o '+ITEMS[PASSES[PASS_ID].skin].n+'!');
+ $('#xpqm').onclick=()=>toast('Passe Elite: desbloqueie a trilha de baixo por 💎 '+ELITE_COST+'. No nível '+MAXLV+' você ganha o '+ITEMS[PASSES[PASS_ID].skin].n+'! Depois disso o passe continua sem limite de nível.');
  $('#xpmn').onclick=()=>{$('#xpmd').hidden=true};
  $('#xpmy').onclick=()=>{$('#xpmd').hidden=true;act.vip()};
  $('#xpcl').onclick=()=>act.pc(PS.k);
  $('#xpfl').addEventListener('click',e=>{if(e.target.dataset&&e.target.dataset.a=='up')askElite()});
  sc.addEventListener('click',e=>{const b=e.target.closest('.xpc');if(!b)return;const k=b.dataset.k;
-  if(PS.k==k){const x=X();if(!x.cl[k]&&lv()>=+k.slice(1)&&(k[0]=='f'||x.vip)){act.pc(k);return}}
+  if(PS.k==k){const x=X();if(!isGot(x,k)&&lv()>=+k.slice(1)&&(k[0]=='f'||x.vip)){act.pc(k);return}}
   PS.k=k;passRender();bp(520,.04)});
  sc.addEventListener('wheel',e=>{sc.scrollLeft+=e.deltaY+e.deltaX;e.preventDefault()},{passive:false});
  addEventListener('keydown',e=>{if(e.key=='Escape'&&!z.hidden)closePass()});
