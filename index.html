@@ -1518,6 +1518,69 @@ const GR={u:0,
   return md>0?`<div class="grw${o.sm?' sm':''}">${rk}${GR.medal(md,o.sm?1:0,i.r>=6)}</div>`:rk},
  dev(){let d=$('#gdev');if(!d){d=document.createElement('div');d.id='gdev';document.body.appendChild(d)}d.textContent='EM DESENVOLVIMENTO';d.className='on';clearTimeout(GR.t);GR.t=setTimeout(()=>{d.className=''},1700);beep(250,.08)}};
 S.gs=Math.max(0,+S.gs||0);S.gmd=Math.max(S.gmd|0,GR.info(S.gs).r>=5?1:0);
+/* ===== TEMPORADA DO GLADIADORES =====
+   SEASON = número da temporada atual. Para a PRÓXIMA reinicialização, é só aumentar este número (ex.: 3):
+   na primeira vez que cada conta abrir o jogo, ela desce 2 patentes (Elite→Diamante, Diamante→Ouro, ... mínimo Bronze),
+   começa a nova patente com 0 estrelas e mantém as medalhas. Cada vez que o jogador chega no MESTRE ganha +1 MEDALHA DE MESTRE. */
+const SEASON=2,SEASON_DROP=2;
+GR.season=()=>{try{if((S.sn|0)>=SEASON)return;
+ const b=GR.info(Math.max(0,+S.gs||0)).r;S.gmd=Math.max(S.gmd|0,b>=5?1:0);/* quem já era Mestre+ não perde a medalha */
+ if(b>=6){const t=S.elt1&&typeof S.elt1=='object'?S.elt1:(S.elt1={});if(!t.e){t.e=Date.now();t.s=1}}/* Elite da Temporada 1 continua podendo coletar a recompensa */
+ const n=Math.max(0,b-SEASON_DROP);let f=0;for(let i=0;i<n;i++)f+=GR_NEED[i];
+ S.gs=f;if(n>=5)S.gmd=(S.gmd|0)+1;/* Desafiante cai para Mestre: já vale a medalha da nova temporada */
+ S.sn=SEASON;S.snr={fi:b,ti:n,m:S.gmd|0,s:SEASON};
+ setTimeout(()=>{try{save()}catch(e){}},2000)}catch(e){console.warn('temporada',e)}};
+GR.season();
+/* ===== TELA "NOVA TEMPORADA": botão INICIAR TEMPORADA + animação da patente descendo (estilo Free Fire) ===== */
+GR.snCss=()=>{if(document.getElementById('snvcss'))return;const st=document.createElement('style');st.id='snvcss';st.textContent=`
+#snv{position:fixed;inset:0;z-index:99990;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;color:#fff;font-family:var(--f),Impact,sans-serif;background:radial-gradient(ellipse at 50% 38%,#3a1070 0,#12052e 55%,#05020f 100%);opacity:0;animation:snin .6s forwards;overflow:hidden;padding:16px}
+#snv:before{content:'';position:absolute;inset:-50%;background:conic-gradient(from 0deg,transparent 0 8%,rgba(255,200,60,.13) 10%,transparent 14% 30%,rgba(180,90,255,.16) 33%,transparent 37% 55%,rgba(255,200,60,.1) 58%,transparent 62% 80%,rgba(120,60,255,.15) 84%,transparent 88%);animation:snspin 30s linear infinite;pointer-events:none}
+#snv>*{position:relative}
+#snv .sn1{font-size:15px;letter-spacing:6px;color:#ffc233;opacity:.9}
+#snv .sn2{font-size:clamp(34px,8vw,62px);line-height:1;letter-spacing:2px;text-shadow:0 4px 0 #4b16a8,0 0 28px rgba(190,90,255,.8);transform:skew(-6deg)}
+#snv .sn3{font-size:13px;letter-spacing:3px;opacity:.85;min-height:18px}
+#snv .snst{width:min(60vw,250px);height:min(60vw,250px);display:flex;align-items:center;justify-content:center;margin:6px 0}
+#snv .snb{display:flex;flex-direction:column;align-items:center;gap:4px;filter:drop-shadow(0 0 22px var(--c,#fff))}
+#snv .snb .bd{width:min(52vw,210px);height:min(42vw,168px)}
+#snv .snb b{font-size:clamp(24px,6vw,34px);letter-spacing:3px;color:var(--c,#fff);text-shadow:0 3px 0 #000}
+#snv .snb.fall{animation:snfall .6s cubic-bezier(.5,0,.9,.4) forwards}
+#snv .snb.rise{animation:snrise .75s cubic-bezier(.2,1.4,.4,1) both}
+#snv .snb.shake{animation:snshake .5s}
+#snv .snar{font-size:20px;color:#ff6b78;letter-spacing:3px;min-height:26px;text-shadow:0 0 12px #ff2e46}
+#snv .snmd{min-height:60px;display:flex;align-items:center;justify-content:center}
+#snv button{font:inherit;font-size:20px;letter-spacing:3px;color:#2a1000;background:linear-gradient(#ffe36a,#ffa200);border:3px solid #fff3b0;border-radius:6px;padding:13px 38px;cursor:pointer;box-shadow:0 5px 0 #8a4a00,0 0 24px rgba(255,190,40,.7);transform:skew(-8deg);animation:snpulse 1.4s infinite}
+#snv button:disabled{opacity:.35;animation:none;cursor:default}
+#snv .snflash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:3}
+#snv .snflash.on{animation:snfl .5s}
+@media(max-height:560px){#snv{gap:4px}#snv .sn2{font-size:34px}#snv .snst{height:150px;margin:0}#snv .snb .bd{width:150px;height:120px}#snv .snb b{font-size:22px}#snv .snmd{min-height:46px;transform:scale(.75)}#snv .snar{min-height:20px;font-size:16px}#snv button{padding:9px 30px;font-size:17px}}
+@keyframes snin{to{opacity:1}}@keyframes snspin{to{transform:rotate(360deg)}}
+@keyframes snfall{0%{transform:translateY(0) rotate(0);opacity:1}30%{transform:translateY(-14px) rotate(-3deg)}100%{transform:translateY(170px) rotate(14deg) scale(.55);opacity:0}}
+@keyframes snrise{0%{transform:translateY(-190px) scale(1.4);opacity:0}60%{opacity:1}100%{transform:none;opacity:1}}
+@keyframes snshake{0%,100%{transform:none}20%{transform:translateX(-10px) rotate(-3deg)}40%{transform:translateX(10px) rotate(3deg)}60%{transform:translateX(-7px)}80%{transform:translateX(7px)}}
+@keyframes snpulse{50%{box-shadow:0 5px 0 #8a4a00,0 0 40px rgba(255,210,70,1)}}
+@keyframes snfl{0%{opacity:.75}100%{opacity:0}}`;document.head.appendChild(st)};
+GR.snShow=()=>{try{const r=S.snr;if(!r||GR.snOn)return;
+ if(typeof G!='undefined'&&G.on){setTimeout(GR.snShow,3000);return}
+ GR.snOn=1;GR.snCss();const sn=r.s||SEASON,$s=q=>v.querySelector(q),W=ms=>new Promise(o=>setTimeout(o,ms));
+ const v=document.createElement('div');v.id='snv';
+ const rk=i=>`<div class="snb" style="--c:${GR_COL[i]}">${GR.badge(i)}<b>${GR_N[i].toUpperCase()}</b></div>`;
+ v.innerHTML=`<div class="snflash"></div><div class="sn1">NOVA TEMPORADA</div><div class="sn2">TEMPORADA ${sn}</div><div class="sn3">SUA PATENTE DA TEMPORADA ANTERIOR</div><div class="snst">${rk(r.fi)}</div><div class="snar"></div><div class="snmd"></div><button id="snbt">INICIAR TEMPORADA</button>`;
+ document.body.appendChild(v);try{beep(520,.1)}catch(e){}
+ const st=$s('.snst'),ar=$s('.snar'),bt=$s('#snbt'),t3=$s('.sn3'),md=$s('.snmd'),fl=$s('.snflash');
+ const flash=()=>{fl.classList.remove('on');void fl.offsetWidth;fl.classList.add('on')};
+ const close=()=>{v.style.transition='opacity .4s';v.style.opacity=0;setTimeout(()=>{v.remove();GR.snOn=0;try{paintLobby()}catch(e){}},420);S.snr=null;try{save()}catch(e){}};
+ bt.onclick=async()=>{bt.disabled=true;t3.textContent='ATUALIZANDO PATENTE...';
+  const drop=r.fi-r.ti;
+  if(drop>0){await W(400);
+   for(let k=r.fi;k>r.ti;k--){const cur=st.firstChild;cur.classList.add('shake');try{beep(200,.12)}catch(e){}await W(520);
+    cur.classList.remove('shake');cur.classList.add('fall');try{beep(150,.18)}catch(e){}await W(560);
+    st.innerHTML=rk(k-1);st.firstChild.classList.add('rise');ar.textContent='▼ DESCEU '+(r.fi-k+1)+(r.fi-k+1>1?' PATENTES':' PATENTE');flash();try{beep(k-1==r.ti?660:330,.12)}catch(e){}await W(850)}
+  }else{await W(600);ar.textContent='VOCÊ MANTEVE A PATENTE'}
+  t3.textContent='SUA PATENTE NA TEMPORADA '+sn;
+  if(r.m>0&&r.fi>=5)md.innerHTML=GR.medal(r.m,0,false);
+  bt.textContent='JOGAR';bt.disabled=false;bt.onclick=close;try{beep(880,.1)}catch(e){}};
+ }catch(e){console.warn('temporada tela',e);GR.snOn=0;S.snr=null}};
+setTimeout(GR.snShow,3500);
 {const st=document.createElement('style');st.textContent=`
 .grk{display:flex;flex-direction:column;align-items:center;gap:4px;font-family:var(--f)}
 .grk .grn{font:700 24px var(--f);letter-spacing:2px;color:#fff;text-shadow:0 2px 4px #000}
@@ -4315,7 +4378,7 @@ let tab='l';
 const setTab=t=>{tab=t;au.querySelectorAll('.aut button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));$('#auc').style.display=t=='r'?'':'none';$('#aug').textContent=t=='r'?'CRIAR CONTA':'ENTRAR';$('#aue').textContent=''};
 const open=t=>{if(!t&&window.VXCLOUD&&VXCLOUD.open){VXCLOUD.open();return}setTab(t||'l');au.hidden=false;beep(660,.05)},shut=()=>{au.hidden=true;$('#aup').value=$('#auc').value=''};
 const sync=()=>{lob.classList.toggle('nolog',!S.id);if(!S.id){$('#pn').textContent='Convidado';$('#pid').textContent='Faça login para jogar'}};
-const apply=data=>{for(const k of Object.keys(S))delete S[k];Object.assign(S,JSON.parse(JSON.stringify(S0)),data);S.gm='gl';S.mode=0;S.gs=Math.max(0,+S.gs||0);S.gmd=Math.max(S.gmd|0,GR.info(S.gs).r>=5?1:0);if(S.sh==null)S.sh=+S.q>0?1:0;S.un=S.name;if(S.cn)S.name=String(S.cn);dono();presentes();
+const apply=data=>{for(const k of Object.keys(S))delete S[k];Object.assign(S,JSON.parse(JSON.stringify(S0)),data);S.gm='gl';S.mode=0;S.gs=Math.max(0,+S.gs||0);S.gmd=Math.max(S.gmd|0,GR.info(S.gs).r>=5?1:0);GR.season();setTimeout(()=>GR.snShow(),2500);if(S.sh==null)S.sh=+S.q>0?1:0;S.un=S.name;if(S.cn)S.name=String(S.cn);dono();presentes();
  localStorage.setItem(SK,S.id);try{save();setChar();applyQ();applyF();refresh();HUDEDIT.reload()}catch(e){location.reload();return}sync()};
 const go=async()=>{const u=$('#aun').value.trim(),p=$('#aup').value,err=m=>{$('#aue').textContent=m;beep(220,.08)};
  if(!/^[A-Za-z0-9_]{3,16}$/.test(u))return err('Nome: 3 a 16 letras, números ou _');
@@ -7666,7 +7729,7 @@ const sig=()=>{const a=ab();return a.a+a.b+a.f};
      Quando a Temporada 2 começar, troque SEASON_NOW para 2: ninguém novo ganha estes itens (quem já chegou
      no Elite na T1 continua podendo coletar, e quem já coletou nunca perde).
    ===================================================================== */
-const ELT_SEASON=1,SEASON_NOW=1;
+const ELT_SEASON=1,SEASON_NOW=2;
 const ELT_RANK=(()=>{try{const i=GR_N.indexOf('Elite');return i>0?i:6}catch(e){return 6}})();/* índice da patente ELITE */
 const ELT_IDS=['av_e1','bn_e1'],ELT_DEF={a:'av1',b:'bn1'};
 let eltBusy=false,eltMsg='',eltSyncId=0;
@@ -7685,7 +7748,8 @@ async function eltServerClaim(){
  const c=eltDb();if(!c)throw{code:'offline'};
  const FV=window.firebase&&firebase.firestore&&firebase.firestore.FieldValue;if(!FV)throw{code:'nofv'};
  /* 1) publica a patente atual: as regras do servidor conferem players/{uid}.gs antes de aceitar o registro */
- await c.db.collection('players').doc(c.uid).set(JSON.parse(JSON.stringify(pubData())),{merge:true});
+ const pd=JSON.parse(JSON.stringify(pubData()));if(elt().e)pd.gs=Math.max(pd.gs|0,eltNeed());/* quem chegou no Elite na T1 continua elegível mesmo após a queda da T2 */
+ await c.db.collection('players').doc(c.uid).set(pd,{merge:true});
  /* 2) cria o registro permanente da recompensa (transação; update/delete bloqueados pelas regras) */
  const ref=c.db.collection('eliteRewards').doc(c.uid);
  return c.db.runTransaction(async tx=>{const s=await tx.get(ref);if(s.exists)return 'exists';tx.set(ref,{pid:+S.id,season:ELT_SEASON,gs:S.gs|0,t:FV.serverTimestamp()});return 'new'})}
